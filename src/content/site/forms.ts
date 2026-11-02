@@ -11,10 +11,11 @@ export const DEMO_FORM = {
     { label: "What would you like to discuss?", required: false },
   ],
   submit: "Request a Demo",
+  sentTitle: "Thank you. Your request is on its way.",
+  sentBody: "Our team will be in touch to arrange a time. We'll reply to",
 };
 
 export const PRACTICE_TYPES = ["Dental practice", "DSO or group practice", "Medical practice", "Other"];
 
-/** Shown beside every demo form until delivery is configured and approved. */
-export const FORM_NOTICE =
-  "Online requests are not enabled yet. The form will open once request delivery and the privacy notice are confirmed. Until then, email hari@softqubes.com.";
+/** Shown above the submit button. */
+export const FORM_NOTICE = "Business contact details only. Please don't include patient names, identifiers, insurance documents or clinical information.";

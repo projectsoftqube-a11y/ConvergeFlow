@@ -43,7 +43,10 @@ src/
 
 Navigation lists every sitemap slug, but the header, mega menus and footer only link to built routes. A page is built once it is in `SITE_PAGES` (`src/content/site/index.ts`) and `SitePage` has a layout for it.
 
+## Demo request emails
+
+The Request a Demo form (`/demo/`) sends each request through a Server Action (`src/app/demo/actions.ts`) that re-checks every field with the same rules as the form (`src/lib/demoForm.ts`) and emails it over SMTP to **hari@convergeflow.si**, with Reply-To set to the visitor. Copy `.env.example` to `.env.local` and fill in `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` and `SMTP_PASS` (set the same variables on the host). Until they are set, submitting shows an error with the direct email link and the server logs which settings are missing.
+
 ## Open items
 
-- The demo form is not connected yet: submit stays disabled with a notice until request delivery and the privacy notice are confirmed.
 - The OpenDental page (`/technology/opendental/`) is not built yet, so it isn't linked.

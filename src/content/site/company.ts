@@ -11,7 +11,7 @@ const DEMO = { label: "Request a Demo", href: "/demo/" };
 
 export const CONTACT = {
   name: "Hari Patel",
-  email: "hari@softqubes.com",
+  email: "hari@convergeflow.si",
   phone: "+1 (512) 733-3085",
   tel: "+15127333085",
 };

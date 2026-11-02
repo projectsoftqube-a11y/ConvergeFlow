@@ -1,11 +1,13 @@
 "use client";
 
-import { useId, useRef, useState, type ChangeEvent, type CSSProperties, type FocusEvent, type FormEvent } from "react";
+import { useId, useRef, useState, useTransition, type ChangeEvent, type CSSProperties, type FocusEvent, type FormEvent } from "react";
+import { sendDemoRequest } from "@/app/demo/actions";
 import { useMotion } from "@/components/motion/useMotion";
 import { gsap } from "@/lib/gsap";
+import { CONTROLS, FIELDS, TRAP_NAME, check, demoTopics, type Field } from "@/lib/demoForm";
 import { onSiteReady } from "@/lib/siteReady";
 import { CONTACT } from "@/content/site/company";
-import { DEMO_FORM, FORM_NOTICE, PRACTICE_TYPES } from "@/content/site/forms";
+import { DEMO_FORM, FORM_NOTICE } from "@/content/site/forms";
 import type { IconName, Section, SitePage } from "@/content/site/types";
 import { Aurora } from "@/components/fx/Aurora";
 import { Icon } from "@/components/site/Icon";
@@ -17,48 +19,9 @@ import inner from "@/components/services/InnerPage.module.css";
 import styles from "./DemoPage.module.css";
 
 type Of<K extends Section["kind"]> = Extract<Section, { kind: K }>;
-type Field = { label: string; required: boolean };
-type Control = {
-  name: string;
-  type?: string;
-  autoComplete?: string;
-  kind?: "select" | "textarea";
-  options?: string[];
-  min?: number;
-  max?: number;
-  pattern?: RegExp;
-  patternMsg?: string;
-};
 type FieldEl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
-
-/** Letters (any language), then letters, spaces, hyphens, apostrophes or full stops. */
-const NAME = /^\p{L}[\p{L}\p{M}' ’.-]*$/u;
-const NAME_MSG = "Please use letters, spaces, hyphens or apostrophes only.";
-const EMAIL = /^[A-Za-z0-9_%+-]+(?:\.[A-Za-z0-9_%+-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$/;
-
-/** How each approved field is rendered and checked. */
-const CONTROLS: Record<string, Control> = {
-  "First name": { name: "firstName", autoComplete: "given-name", min: 2, max: 50, pattern: NAME, patternMsg: NAME_MSG },
-  "Last name": { name: "lastName", autoComplete: "family-name", min: 2, max: 50, pattern: NAME, patternMsg: NAME_MSG },
-  "Work email": { name: "email", type: "email", autoComplete: "email", max: 254, pattern: EMAIL, patternMsg: "Please enter a valid email address, like name@practice.com." },
-  "Practice or organization": { name: "organization", autoComplete: "organization", min: 2, max: 100, pattern: /[\p{L}\p{N}]/u, patternMsg: "Please enter your practice or organization name." },
-  "Practice type": { name: "practiceType", kind: "select", options: PRACTICE_TYPES },
-  "Primary PMS or EHR": { name: "pmsEhr", max: 100 },
-  "What would you like to discuss?": { name: "discuss", kind: "textarea", max: 600 },
-};
-
-/** The first problem with a field's value, or "" when it's valid. */
-function check(f: Field, raw: string) {
-  const spec = CONTROLS[f.label];
-  const v = raw.trim();
-  if (!v) return f.required ? `Please ${spec?.kind === "select" ? "choose" : "enter"} your ${f.label.toLowerCase()}.` : "";
-  if (spec?.min && v.length < spec.min) return `${f.label} must be at least ${spec.min} characters.`;
-  if (spec?.max && v.length > spec.max) return `${f.label} must be ${spec.max} characters or fewer.`;
-  if (spec?.pattern && !spec.pattern.test(v)) return spec.patternMsg ?? `Please check your ${f.label.toLowerCase()}.`;
-  return "";
-}
 
 /** The form in three short steps: about you, your practice, what to discuss. */
 const STEPS: { title: string; icon: IconName; fields: string[] }[] = [
@@ -82,10 +45,9 @@ function Arrow({ back = false }: { back?: boolean }) {
 /**
  * The request form as a wide three-step card: a stepper across the top (the
  * line fills as you go), one short group of fields at a time in a row, Back
- * and Next below. The last step adds
- * the topics to cover as chips. Request delivery isn't configured, so the
- * submit button stays disabled with the notice explaining why; nothing is
- * sent and no success state is shown.
+ * and Next below. The last step adds the topics to cover as chips, then
+ * Submit sends the request by email through a Server Action; the card then
+ * shows a confirmation, or an error with a direct email link.
  */
 function DemoWizard({ topics }: { topics: string[] }) {
   const id = useId();
@@ -94,10 +56,12 @@ function DemoWizard({ topics }: { topics: string[] }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [picked, setPicked] = useState<string[]>([]);
   const [chars, setChars] = useState(0);
-  const fields = DEMO_FORM.fields as Field[];
+  const [sending, startSending] = useTransition();
+  const [failure, setFailure] = useState<{ text: string; mailto: boolean } | null>(null);
+  const [sentTo, setSentTo] = useState("");
   const last = STEPS.length - 1;
 
-  const fieldsOf = (k: number) => STEPS[k].fields.map((label) => fields.find((f) => f.label === label)).filter((f): f is Field => Boolean(f));
+  const fieldsOf = (k: number) => STEPS[k].fields.map((label) => FIELDS.find((f) => f.label === label)).filter((f): f is Field => Boolean(f));
 
   const setError = (label: string, msg: string) =>
     setErrors((e) => {
@@ -127,14 +91,50 @@ function DemoWizard({ topics }: { topics: string[] }) {
   const go = (k: number) => {
     if (k > step && !validate(step)) return;
     setErrors({});
+    setFailure(null);
     setStep(k);
   };
 
-  // Earlier steps are checked on the way to the last one. Sending is added with the SMTP setup.
+  // Earlier steps are checked on the way to the last one; the server checks everything again.
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    validate(last);
+    if (sending || !validate(last)) return;
+    const data = new FormData(e.currentTarget);
+    setFailure(null);
+    startSending(async () => {
+      try {
+        const res = await sendDemoRequest(data);
+        if (res.ok) return setSentTo(String(data.get("email") ?? ""));
+        if (res.fields) {
+          const bad = res.fields;
+          setErrors(bad);
+          setStep(Math.max(0, STEPS.findIndex((st) => st.fields.some((label) => bad[label]))));
+          return setFailure({ text: res.error, mailto: false });
+        }
+        setFailure({ text: res.error, mailto: true });
+      } catch {
+        // network drop, or a page left open across a deploy
+        setFailure({ text: "Sorry, we couldn't send your request just now.", mailto: true });
+      }
+    });
   };
+
+  if (sentTo)
+    return (
+      <div className={styles.wizard}>
+        <div className={styles.sent} role="status">
+          <span className={styles.sentIcon} aria-hidden="true">
+            <Icon name="check" />
+          </span>
+          <p className={styles.wizTitle} tabIndex={-1} ref={(el) => el?.focus()}>
+            {DEMO_FORM.sentTitle}
+          </p>
+          <p className={styles.sentBody}>
+            {DEMO_FORM.sentBody} <b>{sentTo}</b>.
+          </p>
+        </div>
+      </div>
+    );
 
   return (
     <form ref={formRef} className={styles.wizard} onSubmit={onSubmit} noValidate aria-labelledby={`${id}-title`}>
@@ -250,10 +250,31 @@ function DemoWizard({ topics }: { topics: string[] }) {
 
       {step === last && (
         <p id={`${id}-notice`} className={styles.notice} role="note">
-          <Icon name="alert" />
+          <Icon name="lock" />
           {FORM_NOTICE}
         </p>
       )}
+
+      {failure && (
+        <p className={styles.failed} role="alert">
+          <Icon name="alert" />
+          <span>
+            {failure.text}
+            {failure.mailto && (
+              <>
+                {" "}
+                Please try again, or email <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>.
+              </>
+            )}
+          </span>
+        </p>
+      )}
+
+      {/* Spam trap: hidden from people and assistive tech, left empty by real visitors. */}
+      <div className="visually-hidden" aria-hidden="true">
+        <label htmlFor={`${id}-trap`}>Leave this field empty</label>
+        <input id={`${id}-trap`} name={TRAP_NAME} type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+      </div>
 
       <div className={styles.wizNav}>
         {step > 0 ? (
@@ -270,8 +291,8 @@ function DemoWizard({ topics }: { topics: string[] }) {
             <Arrow />
           </button>
         ) : (
-          <button type="submit" className={styles.next} disabled aria-describedby={`${id}-notice`}>
-            {DEMO_FORM.submit}
+          <button type="submit" className={styles.next} disabled={sending} aria-describedby={`${id}-notice`}>
+            {sending ? "Sending…" : DEMO_FORM.submit}
             <Arrow />
           </button>
         )}
@@ -421,8 +442,7 @@ function Agenda({ s }: { s: Of<"cards"> }) {
 
 /** Request a Demo: the centred hero with the wide form, then the agenda and what happens after a request. */
 export function DemoPage({ page }: { page: SitePage }) {
-  const covers = page.sections.find((x): x is Of<"cards"> => x.kind === "cards");
-  const topics = (covers?.items ?? []).map((it) => it.title);
+  const topics = demoTopics(page);
   return (
     <>
       <DemoHero page={page} topics={topics} />

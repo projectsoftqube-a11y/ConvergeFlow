@@ -469,6 +469,73 @@
   color: #ffc478;
 }
 
+.failed {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid rgba(255, 138, 122, 0.45);
+  border-radius: 16px;
+  background: rgba(255, 138, 122, 0.08);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.failed svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  color: #ff8a7a;
+}
+
+.failed a {
+  font-weight: 600;
+  color: var(--mint);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* after a request is sent */
+.sent {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  padding: clamp(1.5rem, 1rem + 3vw, 3.5rem) 0;
+  text-align: center;
+}
+
+.sent .wizTitle:focus {
+  outline: none;
+}
+
+.sentIcon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(140deg, var(--mint), var(--teal-500));
+  color: #03100e;
+  box-shadow: 0 0 40px -6px rgba(63, 214, 195, 0.7);
+}
+
+.sentIcon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.sentBody {
+  max-width: 34rem;
+  color: var(--text-2);
+}
+
+.sentBody b {
+  color: var(--white);
+  font-weight: 600;
+}
+
 .wizNav {
   display: flex;
   align-items: center;
