@@ -9,6 +9,7 @@ import { gsap } from "@/lib/gsap";
 import { onSiteReady } from "@/lib/siteReady";
 import { liveHref } from "@/content/navigation";
 import { getSitePage } from "@/content/site";
+import { CLINICAL_PARTNER, CONTACT, LEADERSHIP } from "@/content/site/company";
 import { STAGES } from "@/content/site/services";
 import type { IconName, Section, SitePage } from "@/content/site/types";
 import { Aurora } from "@/components/fx/Aurora";
@@ -16,6 +17,7 @@ import { Icon } from "@/components/site/Icon";
 import { SiteSection } from "@/components/site/Sections";
 import { SectionHead, TitleText } from "@/components/site/Title";
 import { useHeroIntro } from "@/components/services/InnerPage";
+import { StageStatement } from "@/components/services/StageFeatures";
 import { pad } from "@/components/services/stageMeta";
 import inner from "@/components/services/InnerPage.module.css";
 import styles from "./AboutPage.module.css";
@@ -24,21 +26,33 @@ type Of<K extends Section["kind"]> = Extract<Section, { kind: K }>;
 
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
 
-/** Each specialist role, with a photo of that work and the stages it covers. */
-const ROLE_DETAIL: Partial<Record<IconName, { photo: string; stages: string[] }>> = {
+/** Each specialist team, with a photo of that work and the stages it covers (together, all eight). */
+const ROLE_DETAIL: Partial<Record<IconName, { photo: string; alt: string; stages: string[] }>> = {
   shield: {
     photo: "/assets/photos/v2/about-verification.jpg",
-    stages: ["/services/eligibility-verification/", "/services/prior-authorization/"],
+    alt: "Verification specialist with a headset confirming a patient's coverage, insurance card in hand",
+    stages: ["/services/patient-registration/", "/services/eligibility-verification/", "/services/prior-authorization/"],
   },
   tooth: {
     photo: "/assets/photos/v2/about-coding.jpg",
+    alt: "Coding specialist comparing a panoramic X-ray on screen with the clinical notes on his desk",
     stages: ["/services/dental-coding/", "/services/claims-submission/"],
   },
   coins: {
     photo: "/assets/photos/v2/about-payments.jpg",
+    alt: "Payment specialist working through remittance statements with a calculator and laptop",
     stages: ["/services/payment-posting/", "/services/denial-management/", "/services/ar-management/"],
   },
 };
+
+/** "Stages 01–03" for the stages a team owns (a single stage reads "Stage 04"). */
+function stageRange(hrefs: string[]) {
+  const nums = hrefs.map((h) => STAGES.findIndex((st) => st.href === h) + 1).filter((n) => n > 0);
+  if (!nums.length) return "";
+  const lo = Math.min(...nums);
+  const hi = Math.max(...nums);
+  return lo === hi ? `Stage ${pad(lo)}` : `Stages ${pad(lo)}–${pad(hi)}`;
+}
 
 function Arrow() {
   return (
@@ -137,7 +151,7 @@ function AboutHero({ page, roles }: { page: SitePage; roles: { title: string; ic
           <h1 id="page-title" className={inner.heroTitle} data-intro>
             <span className={inner.line} data-line>
               {hero.title}
-            </span>
+            </span>{" "}
             {hero.accent && (
               <span className={`${inner.line} ${inner.lineAccent}`} data-line>
                 {hero.accent}
@@ -330,7 +344,7 @@ function TeamBadges({ s }: { s: Of<"cards"> }) {
       <div className="container">
         <SectionHead eyebrow={s.eyebrow} title={s.title} accent={s.accent} intro={s.intro} align="center" />
         <ul className={styles.pcards} data-pcards>
-          {s.items.map((item, k) => {
+          {s.items.map((item) => {
             const d = item.icon ? ROLE_DETAIL[item.icon] : undefined;
             const owned = d?.stages ?? [];
             const stages = owned.map((href) => STAGES.find((st) => st.href === href)).filter((st) => st && liveHref(st.href));
@@ -340,9 +354,9 @@ function TeamBadges({ s }: { s: Of<"cards"> }) {
                   <span className={styles.pcardEdge} aria-hidden="true" />
                   {d && (
                     <div className={styles.pPhoto}>
-                      <Image src={d.photo} alt="" fill quality={85} sizes="(min-width: 1100px) 28vw, (min-width: 760px) 45vw, 92vw" />
+                      <Image src={d.photo} alt={d.alt} fill quality={85} sizes="(min-width: 1100px) 28vw, (min-width: 760px) 45vw, 92vw" />
                       <span className={styles.pPhotoShade} aria-hidden="true" />
-                      <span className={styles.pRole}>Role {pad(k + 1)}</span>
+                      <span className={styles.pRole}>{stageRange(d.stages)}</span>
                     </div>
                   )}
                   <div className={styles.pBody}>
@@ -462,7 +476,8 @@ function PracticeTiles({ s }: { s: Of<"related"> }) {
             return (
               <li key={p.route} className={styles.tile}>
                 <SmartLink href={p.route} className={styles.tileLink}>
-                  {photo && <Image src={photo.src} alt="" fill quality={75} sizes="(min-width: 1000px) 40vw, 90vw" />}
+                  {/* described for crawlers; hidden from screen readers, which read the tile's own title */}
+                  {photo && <Image src={photo.src} alt={photo.alt} aria-hidden="true" fill quality={75} sizes="(min-width: 1000px) 40vw, 90vw" />}
                   <span className={styles.tileShade} aria-hidden="true" />
                   <span className={styles.tileNum} aria-hidden="true">
                     {pad(k + 1)}
@@ -487,7 +502,83 @@ function PracticeTiles({ s }: { s: Of<"related"> }) {
   );
 }
 
-/** About: editorial hero, the service in a spread, the specialists as badges, the handoff relay, then who we help. */
+/* ---------------------------------------------------------------- people */
+
+const initials = (name: string) =>
+  name
+    .split(" ")
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2);
+
+/**
+ * Who you'll work with (update note 2.10): the first contact, then leadership
+ * and the founding clinical partner as they are added to company.ts, and the
+ * business address once it is set. Nothing is shown for an empty slot.
+ */
+function People({ s }: { s: Of<"people"> }) {
+  const people = [
+    { name: CONTACT.name, title: CONTACT.role, bio: "The first person practices talk to about scope, proposals and getting started.", photo: undefined as string | undefined, contact: true },
+    ...LEADERSHIP.filter((p) => p.name !== CONTACT.name).map((p) => ({ ...p, contact: false })),
+  ];
+  return (
+    <section id={s.id} className={`section ${styles.people}`}>
+      <div className="container">
+        <SectionHead eyebrow={s.eyebrow} title={s.title} accent={s.accent} intro={s.intro} align="split" />
+        <ul className={styles.peopleGrid} data-anim="stagger">
+          {people.map((p) => (
+            <li key={p.name} className={styles.person}>
+              <span className={styles.personFace} aria-hidden={p.photo ? undefined : true}>
+                {p.photo ? <Image src={p.photo} alt={p.name} fill sizes="72px" /> : initials(p.name)}
+              </span>
+              <div className={styles.personText}>
+                <h3 className={styles.personName}>{p.name}</h3>
+                <p className={styles.personTitle}>{p.title}</p>
+                <p className={styles.personBio}>{p.bio}</p>
+                {p.contact && (
+                  <p className={styles.personLinks}>
+                    <a href={`mailto:${CONTACT.email}`}>
+                      <Icon name="mail" />
+                      {CONTACT.email}
+                    </a>
+                    <a href={`tel:${CONTACT.tel}`}>
+                      <Icon name="phone" />
+                      {CONTACT.phone}
+                    </a>
+                  </p>
+                )}
+              </div>
+            </li>
+          ))}
+          {CLINICAL_PARTNER && (
+            <li className={styles.person}>
+              <span className={styles.personFace} aria-hidden="true">
+                <Icon name="steth" />
+              </span>
+              <div className={styles.personText}>
+                <h3 className={styles.personName}>{CLINICAL_PARTNER.name}</h3>
+                <p className={styles.personTitle}>Founding clinical partner</p>
+                <p className={styles.personBio}>{CLINICAL_PARTNER.description}</p>
+              </div>
+            </li>
+          )}
+        </ul>
+        <p className={styles.peopleNote} data-anim="fade">
+          <Icon name="clock" />
+          {CONTACT.hours}
+          {CONTACT.address && (
+            <>
+              <span aria-hidden="true"> · </span>
+              {CONTACT.address}
+            </>
+          )}
+        </p>
+      </div>
+    </section>
+  );
+}
+
+/** About: editorial hero, the service in a spread, the specialists as badges, the handoff relay, the people, then who we help. */
 export function AboutPage({ page }: { page: SitePage }) {
   const team = page.sections.find((x): x is Of<"cards"> => x.kind === "cards");
   const roles = (team?.items ?? []).map((it) => ({
@@ -502,6 +593,8 @@ export function AboutPage({ page }: { page: SitePage }) {
         if (s.kind === "cards") return <TeamBadges key={k} s={s} />;
         if (s.kind === "steps") return <HandoffRelay key={k} s={s} />;
         if (s.kind === "related") return <PracticeTiles key={k} s={s} />;
+        if (s.kind === "statement") return <StageStatement key={k} s={s} />;
+        if (s.kind === "people") return <People key={k} s={s} />;
         return <SiteSection key={k} s={s} />;
       })}
     </>

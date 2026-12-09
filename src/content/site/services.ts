@@ -31,15 +31,50 @@ export const JOURNEY: JourneyGroup[] = [
     stages: [
       { label: "Payment posting", href: "/services/payment-posting/", body: "ERAs and EOBs posted and matched to deposits; adjustments traceable." },
       { label: "Denial management", href: "/services/denial-management/", body: "Root cause found; corrected, reconsidered or appealed on deadline." },
-      { label: "AR & reporting", href: "/services/ar-management/", body: "Aging worked by priority, balances verified and closed with a documented owner." },
+      { label: "A/R & reporting", href: "/services/ar-management/", body: "Aging worked by priority, balances verified and closed with a documented owner." },
     ],
   },
 ];
 
 export const STAGES = JOURNEY.flatMap((g) => g.stages.map((s) => ({ ...s, group: g.title })));
 
-const stageOf = (route: string) => {
+/**
+ * Service pages that share a stage's place in the cycle. Medical coding is the
+ * medical half of the coding stage (update note 2.4), so the site still counts
+ * eight stages: it is listed beside dental coding in the menus and its page
+ * sits at that stage.
+ */
+export const STAGE_VARIANTS: Record<string, { label: string; href: string; body: string }[]> = {
+  "/services/dental-coding/": [
+    { label: "Medical coding & charge entry", href: "/services/medical-coding/", body: "CPT, ICD-10-CM and HCPCS codes supported by the record; charges entered and matched to each encounter." },
+  ],
+};
+
+/** A stage's links followed by its variants' (for menus and link lists). */
+export const withVariants = <T extends { href: string }>(stages: T[], toLink: (v: { label: string; href: string; body: string }) => T) =>
+  stages.flatMap((s) => [s, ...(STAGE_VARIANTS[s.href] ?? []).map(toLink)]);
+
+/** Where a service page sits in the cycle (0-based), counting a variant as its stage; -1 if it isn't a stage page. */
+export function stageIndexOf(route: string) {
   const i = STAGES.findIndex((s) => s.href === route);
+  if (i >= 0) return i;
+  const parent = Object.keys(STAGE_VARIANTS).find((href) => STAGE_VARIANTS[href].some((v) => v.href === route));
+  return parent ? STAGES.findIndex((s) => s.href === parent) : -1;
+}
+
+/**
+ * Practice-setup services outside the eight stages (update notes 2.5 and 2.6).
+ * Their pages are written but marked `draft` until ConvergeFlow confirms it
+ * offers them: they render at their URLs for review, and join the Services
+ * menu, footer and sitemap once the flag is removed.
+ */
+export const SETUP_SERVICES = [
+  { label: "Credentialing & enrollment", href: "/services/credentialing/", body: "Providers enrolled with payers, CAQH kept current and renewal dates tracked." },
+  { label: "Payer contract review", href: "/services/payer-contracts/", body: "Fee schedules compared with what payers pay; renegotiation prepared with evidence." },
+];
+
+const stageOf = (route: string) => {
+  const i = stageIndexOf(route);
   return { group: STAGES[i].group, index: i + 1 };
 };
 
@@ -50,9 +85,9 @@ export const SERVICE_PAGES: SitePage[] = [
     label: "Services",
     group: "services",
     seo: {
-      title: "Managed Revenue Cycle Management Services | ConvergeFlow",
+      title: "Revenue Cycle Management Services | ConvergeFlow",
       description:
-        "Managed RCM for dental and medical practices: benefits verified before care, claims prepared and followed to a decision, payments posted and balances resolved.",
+        "Eight managed stages, from registration and benefits checks to claims, payment posting, denials and A/R. Choose the stages our specialists own.",
     },
     hero: {
       eyebrow: "Managed revenue cycle services",
@@ -120,7 +155,7 @@ export const SERVICE_PAGES: SitePage[] = [
       },
       {
         q: "Can we start with only some of the stages?",
-        a: "Scope is agreed practice by practice. Many practices start with the stages that cause the most rework, such as benefits verification or claim preparation, and the scope is recorded so ownership is clear.",
+        a: "Scope is agreed practice by practice and recorded so ownership is clear. You can start with the stages that cause the most rework, such as benefits verification or claim preparation.",
       },
       {
         q: "Which practice management systems do you work with?",
@@ -135,7 +170,7 @@ export const SERVICE_PAGES: SitePage[] = [
       title: "Bring your workflow.",
       accent: "We'll show you the stages we'd own.",
       body: "Tell us where claims stall today and we'll walk through how the team would handle it.",
-      actions: [DEMO, { label: "Download the RCM brochure", href: "/resources/" }],
+      actions: [DEMO, { label: "See brochures", href: "/resources/" }],
     },
   },
 
@@ -148,7 +183,7 @@ export const SERVICE_PAGES: SitePage[] = [
     seo: {
       title: "Patient Registration & Demographic Review | ConvergeFlow",
       description:
-        "Managed patient registration review: identity, subscriber and member details, provider and location context and duplicate-record checks before the visit.",
+        "Legal name, date of birth, subscriber details and member ID verified before the visit, with duplicate records caught before they reach a claim.",
     },
     hero: {
       eyebrow: "Before care · Registration",
@@ -239,7 +274,7 @@ export const SERVICE_PAGES: SitePage[] = [
       },
       {
         q: "Where do patient estimates come from?",
-        a: "From verified benefits, expected fees and contract allowances, covered on the eligibility page. Estimates help patients plan; final payment depends on payer adjudication.",
+        a: "From verified benefits, expected fees and contract allowances, covered on the [eligibility page](/services/eligibility-verification/). Estimates help patients plan; final payment depends on payer adjudication.",
       },
     ],
     cta: {
@@ -257,9 +292,9 @@ export const SERVICE_PAGES: SitePage[] = [
     group: "services",
     stage: stageOf("/services/eligibility-verification/"),
     seo: {
-      title: "Insurance Eligibility & Benefits Verification | ConvergeFlow",
+      title: "Insurance Eligibility Verification Services | ConvergeFlow",
       description:
-        "Managed eligibility and benefits verification: coverage dates, deductibles, annual maximums, frequencies, waiting periods and payer order, recorded with evidence before the visit.",
+        "Coverage, deductibles, maximums, frequencies and waiting periods checked before the visit, with the payer reference, date and source recorded.",
     },
     hero: {
       eyebrow: "Before care · Eligibility & benefits",
@@ -316,7 +351,7 @@ export const SERVICE_PAGES: SitePage[] = [
         eyebrow: "Evidence and system delivery",
         title: "Evidence for",
         accent: "every check.",
-        body: "Results are written back where staff already look, starting with OpenDental, with the evidence behind each answer stored securely.",
+        body: "Results are returned with the evidence behind each answer, starting with OpenDental practices, and stored securely.",
         items: [
           { icon: "eye", title: "Portal capture", body: "What the payer portal showed at the time of the check." },
           { icon: "stamp", title: "Payer reference", body: "Reference number recorded against the patient and visit." },
@@ -332,7 +367,7 @@ export const SERVICE_PAGES: SitePage[] = [
         cols: 3,
         items: [
           { icon: "refresh", title: "Portal changes", body: "When a payer portal changes, specialists adjust the workflow and keep checks moving." },
-          { icon: "key", title: "MFA prompts", body: "Multi-factor prompts and access issues are resolved by the team, not left in a queue." },
+          { icon: "key", title: "MFA prompts", body: "Portal changes, MFA (multi-factor authentication) prompts and unclear responses go to a specialist." },
           { icon: "alert", title: "Unclear responses", body: "Incomplete or conflicting answers are followed up and noted before the visit." },
         ],
       },
@@ -376,9 +411,9 @@ export const SERVICE_PAGES: SitePage[] = [
     group: "services",
     stage: stageOf("/services/prior-authorization/"),
     seo: {
-      title: "Prior Authorization & Predetermination Support | ConvergeFlow",
+      title: "Prior Authorization & Predetermination | ConvergeFlow",
       description:
-        "Managed prior authorization support: requirements checked, requests prepared with documentation, and decisions, reference numbers and valid dates tracked against the service.",
+        "Authorization requirements checked, requests tracked to a decision, and reference numbers and valid dates recorded against the planned service.",
     },
     hero: {
       eyebrow: "Before care · Prior authorization",
@@ -471,8 +506,8 @@ export const SERVICE_PAGES: SitePage[] = [
       },
     ],
     cta: {
-      title: "No more approvals",
-      accent: "lost between visits.",
+      title: "Approvals tracked",
+      accent: "from request to decision.",
       body: "Walk us through your authorization list and we'll show you how each one would be tracked.",
       actions: [DEMO, { label: "Dental coding", href: "/services/dental-coding/" }],
     },
@@ -487,13 +522,13 @@ export const SERVICE_PAGES: SitePage[] = [
     seo: {
       title: "Dental Coding & Claim Preparation (CDT) | ConvergeFlow",
       description:
-        "Managed dental coding and claim preparation: CDT codes in effect for the date of service, tooth and surface detail, narratives and attachments matched to the clinical record.",
+        "CDT codes matched to the documented care, with tooth, surface, narrative and attachment detail checked before each dental claim is created.",
     },
     hero: {
       eyebrow: "Claims · Dental coding & preparation",
       title: "Every claim",
       accent: "matches the chart.",
-      lead: "Our team reviews documented care before billing: the CDT code in effect for the date of service, tooth and surface detail, narratives and attachments, so each claim reflects what the clinical record actually shows.",
+      lead: "Our team reviews documented care before billing: the CDT (Current Dental Terminology) code in effect for the date of service, tooth and surface detail, narratives and attachments, so each claim reflects what the clinical record actually shows.",
       actions: [DEMO, { label: "Next: Claims submission", href: "/services/claims-submission/" }],
       visual: {
         kind: "document",
@@ -557,11 +592,119 @@ export const SERVICE_PAGES: SitePage[] = [
       { q: "Who decides the code?", a: "The documented care does. When the record is unclear, our team sends a query to the dentist rather than choosing a code for reimbursement reasons." },
       { q: "Which CDT edition do you use?", a: "The CDT edition in effect for the date of service." },
       { q: "Do you handle specialty and crossover cases?", a: "Orthodontic, periodontic and prosthodontic workflows have their own requirements, and medical crossover cases are handled with their own claim rules, within your agreed scope." },
+      { q: "Do you code medical claims too?", a: "Yes. CPT, ICD-10-CM and HCPCS coding and charge entry for medical practices are covered on our [medical coding](/services/medical-coding/) page." },
     ],
     cta: {
       title: "Catch the missing tooth number",
       accent: "before the payer does.",
       body: "Bring a recent rejection and we'll show you where preparation would have caught it.",
+      actions: [DEMO, { label: "Claims submission", href: "/services/claims-submission/" }],
+    },
+  },
+
+  /* ----------------------------------------------------- medical coding */
+  // Update note 2.4: the medical half of the coding stage (see STAGE_VARIANTS).
+  {
+    route: "/services/medical-coding/",
+    label: "Medical coding & charge entry",
+    group: "services",
+    stage: stageOf("/services/medical-coding/"),
+    seo: {
+      title: "Medical Coding Services: CPT, ICD-10 & HCPCS | ConvergeFlow",
+      description: "CPT, ICD-10-CM and HCPCS codes supported by the documentation, charges matched to each encounter, and every medical claim checked before it is sent.",
+    },
+    hero: {
+      eyebrow: "Claims · Medical coding & charge entry",
+      title: "Every code",
+      accent: "supported by the record.",
+      lead: "Our coding specialists review each encounter before billing: CPT and HCPCS Level II codes for what was done, ICD-10-CM codes for why, and charges entered and matched to the visit, so each claim reflects what the documentation actually shows.",
+      actions: [DEMO, { label: "Next: Claims submission", href: "/services/claims-submission/" }],
+      visual: {
+        kind: "document",
+        doc: {
+          kind: "encounter",
+          title: "Encounter coding",
+          ref: "Date of service · 03/14",
+          rows: [
+            ["Service", "Office visit · established"],
+            ["CPT", "Level supported by the note"],
+            ["ICD-10-CM", "Linked to each line"],
+            ["HCPCS", "Supplies and drugs"],
+            ["Modifiers", "Checked against payer rules"],
+            ["Charge entry", "Matched to the encounter"],
+          ],
+          stamp: "Matched",
+          note: "Codes ✓ documentation",
+        },
+      },
+    },
+    sections: [
+      {
+        kind: "cards",
+        eyebrow: "From the encounter to a ready claim",
+        title: "Documentation first,",
+        accent: "then the codes.",
+        cols: 2,
+        items: [
+          { icon: "clipboard", title: "Documentation review", body: "Codes supported by the record, with compliant provider queries when the note leaves a gap." },
+          { icon: "book", title: "CPT and HCPCS Level II", body: "Procedures and services, plus supplies, equipment and drugs, coded from the code set in effect for the date of service." },
+          { icon: "steth", title: "ICD-10-CM diagnoses", body: "Diagnoses coded to the specificity documented and linked to the service lines they support." },
+          { icon: "calendar", title: "Charge entry and capture", body: "Encounters reconciled against charges, with units, dates and place of service checked, so nothing goes unbilled." },
+        ],
+      },
+      {
+        kind: "chips",
+        eyebrow: "Pre-submission review",
+        title: "What we check",
+        accent: "before a claim is created.",
+        body: "Each medical claim is checked against the documentation and the payer's rules before it is released.",
+        chips: [
+          "Service matches the documentation",
+          "Level of service supported",
+          "Diagnosis linked to each line",
+          "Diagnosis coded to documented specificity",
+          "Modifiers the payer requires",
+          "Units and dates of service",
+          "Place of service",
+          "Rendering and billing provider",
+          "Authorization on file",
+          "Code set in effect for the date",
+          "Duplicate lines",
+        ],
+        note: "Code sets are updated every year; we code from the edition in effect for the date of service.",
+      },
+      {
+        kind: "table",
+        eyebrow: "Code sets",
+        title: "Four code sets,",
+        accent: "two kinds of claim.",
+        head: ["Code set", "What it reports", "Used on"],
+        rows: [
+          ["CPT", "Medical procedures and services", "Medical claims"],
+          ["ICD-10-CM", "Diagnoses: why the care was given", "Medical claims"],
+          ["HCPCS Level II", "Supplies, equipment, drugs and some services", "Medical claims"],
+          ["CDT", "Dental procedures", "Dental claims (see dental coding)"],
+        ],
+      },
+      {
+        kind: "statement",
+        text: "When documentation is unclear, we query the provider.",
+        accent: "Reimbursement never decides the code.",
+      },
+    ],
+    faq: [
+      { q: "Who decides the code?", a: "The documentation does. When a note is unclear or incomplete, our team sends a compliant query to the provider rather than choosing a code for reimbursement reasons." },
+      {
+        q: "Which code sets do you work with?",
+        a: "CPT and HCPCS Level II for procedures, services, supplies and drugs, and ICD-10-CM for diagnoses, each from the edition in effect for the date of service. Dental claims use CDT, covered on our [dental coding](/services/dental-coding/) page.",
+      },
+      { q: "Do you handle charge entry?", a: "Yes. Encounters are reconciled against charges so nothing goes unbilled, with units, dates and place of service checked before the claim is created." },
+      { q: "Do you support my specialty?", a: "Specialty documentation rules and payer requirements are confirmed during scoping. Bring your specialty and payer mix to a [free assessment](/assessment/) and we'll tell you plainly what we can own." },
+    ],
+    cta: {
+      title: "Catch the unsupported code",
+      accent: "before the payer does.",
+      body: "Bring a recent denial and we'll show you where documentation review would have caught it.",
       actions: [DEMO, { label: "Claims submission", href: "/services/claims-submission/" }],
     },
   },
@@ -573,9 +716,9 @@ export const SERVICE_PAGES: SitePage[] = [
     group: "services",
     stage: stageOf("/services/claims-submission/"),
     seo: {
-      title: "Claims Submission, Scrubbing & Claim Status | ConvergeFlow",
+      title: "Claims Submission & Claim Status Follow-up | ConvergeFlow",
       description:
-        "Managed claims submission: required fields, code edits and payer rules checked, claims sent through approved channels with proof, and rejections and status followed to a decision.",
+        "Claims scrubbed for required fields and payer rules, sent through payer-approved channels with proof of transmission, and followed to a decision.",
     },
     hero: {
       eyebrow: "Claims · Submission",
@@ -657,7 +800,7 @@ export const SERVICE_PAGES: SitePage[] = [
       { q: "What is an 837D?", a: "The standard electronic format for dental claims. Medical claims use their own formats and channels, confirmed during scoping." },
       {
         q: "What's the difference between a rejection and a denial?",
-        a: "A rejection happens before the payer processes the claim, usually because of a data error; we fix it at the source and resubmit. A denial is a payer decision after processing, handled through denial management.",
+        a: "A rejection happens before the payer processes the claim, usually because of a data error; we fix it at the source and resubmit. A denial is a payer decision after processing, handled through [denial management](/services/denial-management/).",
       },
       { q: "Do you submit secondary claims?", a: "Yes, within the agreed scope. Payer order is confirmed and the primary results passed on before the patient's final statement." },
     ],
@@ -678,7 +821,7 @@ export const SERVICE_PAGES: SitePage[] = [
     seo: {
       title: "Payment Posting & Reconciliation (ERA/EOB) | ConvergeFlow",
       description:
-        "Managed payment posting: ERAs and EOBs posted to the right claim, matched to EFT or check deposits, adjustments reviewed and secondary coverage handed off before patients are billed.",
+        "ERAs and EOBs posted to the right claim and matched to EFT or check deposits, with every adjustment traceable and secondary coverage passed on.",
     },
     hero: {
       eyebrow: "Payments & follow-up · Payment posting",
@@ -740,7 +883,7 @@ export const SERVICE_PAGES: SitePage[] = [
       },
     ],
     faq: [
-      { q: "What's the difference between an ERA and an EOB?", a: "An ERA is the electronic remittance advice a payer sends with payment; an EOB is the paper explanation of benefits. Both are posted to the claim they pay." },
+      { q: "What's the difference between an ERA and an EOB?", a: "An EOB (explanation of benefits) is the payer's statement of how a claim was processed, sent on paper or electronically; an ERA (electronic remittance advice) is the electronic version used for posting. Both are posted to the claim they pay." },
       { q: "Is a contractual adjustment ever billed to the patient?", a: "No. A contractual adjustment is written off according to your contract and never billed to the patient." },
       { q: "Who handles balances that don't resolve at posting?", a: "Underpayments and denials go to denial management; remaining balances are worked through A/R follow-up." },
     ],
@@ -759,16 +902,16 @@ export const SERVICE_PAGES: SitePage[] = [
     group: "services",
     stage: stageOf("/services/denial-management/"),
     seo: {
-      title: "Denial Management, Appeals & Underpayment Review | ConvergeFlow",
+      title: "Denial Management & Appeals | ConvergeFlow",
       description:
-        "Managed denial management: root cause classified, then corrected, reconsidered or appealed on deadline, with documented ownership and underpayment review against your contract.",
+        "Denials classified by root cause, then corrected, reconsidered or appealed on deadline, with underpayments reviewed against your payer contract.",
     },
     hero: {
       eyebrow: "Payments & follow-up · Denial management",
       title: "Denials worked to the root cause,",
       accent: "on deadline.",
       lead: "When a payer denies or underpays a claim, our team classifies the root cause, then corrects, reconsiders or appeals within the payer's deadline, with every step documented and owned.",
-      actions: [DEMO, { label: "Next: AR & reporting", href: "/services/ar-management/" }],
+      actions: [DEMO, { label: "Next: A/R & reporting", href: "/services/ar-management/" }],
       visual: {
         kind: "document",
         doc: {
@@ -830,7 +973,7 @@ export const SERVICE_PAGES: SitePage[] = [
       },
       {
         kind: "statement",
-        text: "We work every denial to a documented decision.",
+        text: "Each denial in your agreed scope is classified, given an owner and followed to a documented decision.",
         accent: "Outcomes remain payer-dependent.",
         sub: "No recovery or reimbursement outcome is guaranteed.",
       },
@@ -841,26 +984,26 @@ export const SERVICE_PAGES: SitePage[] = [
       { q: "How will we see denial trends?", a: "Denial causes are reviewed weekly with your team, alongside aging balances, underpayments and attachment delays." },
     ],
     cta: {
-      title: "Stop losing claims",
-      accent: "to missed deadlines.",
+      title: "Appeals filed on deadline,",
+      accent: "with an owner on each.",
       body: "Bring your open denials and we'll show you how each would be classified and owned.",
-      actions: [DEMO, { label: "AR & reporting", href: "/services/ar-management/" }],
+      actions: [DEMO, { label: "A/R & reporting", href: "/services/ar-management/" }],
     },
   },
 
   /* ------------------------------------------------------------------ AR */
   {
     route: "/services/ar-management/",
-    label: "AR & reporting",
+    label: "A/R & reporting",
     group: "services",
     stage: stageOf("/services/ar-management/"),
     seo: {
       title: "A/R Follow-up & Revenue Cycle Reporting | ConvergeFlow",
       description:
-        "Managed A/R follow-up: aging worked by priority, every payer contact documented, patients billed only for verified balances, credits resolved, and reporting on measures you agree.",
+        "Accounts receivable worked by age and value, every payer contact documented, patients billed only for verified balances and credits resolved.",
     },
     hero: {
-      eyebrow: "Payments & follow-up · AR & reporting",
+      eyebrow: "Payments & follow-up · A/R & reporting",
       title: "Every balance closed",
       accent: "with a documented owner.",
       lead: "Aging is worked by age and value, every payer contact is documented, patients are billed only for verified amounts and credits are resolved, with reporting on measures we agree together.",
@@ -933,6 +1076,136 @@ export const SERVICE_PAGES: SitePage[] = [
       accent: "every week.",
       body: "We'll show you the daily queue and weekly review your team would receive.",
       actions: [DEMO, { label: "How it works", href: "/how-it-works/" }],
+    },
+  },
+
+  /* ---------------------------------------------- credentialing (draft) */
+  // Update note 2.5: written; live once ConvergeFlow confirms the service (remove `draft`).
+  {
+    route: "/services/credentialing/",
+    label: "Credentialing & payer enrollment",
+    group: "services",
+    draft: true,
+    seo: {
+      title: "Provider Credentialing & Payer Enrollment | ConvergeFlow",
+      description: "Credentialing and payer enrollment for dental and medical practices: applications prepared, CAQH profiles kept current and re-credentialing dates tracked.",
+    },
+    hero: {
+      eyebrow: "Practice setup · Credentialing",
+      title: "Providers enrolled",
+      accent: "before the first claim.",
+      lead: "We prepare and track credentialing and payer enrollment for new and existing providers, so claims aren't denied because a provider isn't on file with the plan.",
+      actions: [DEMO, { label: "Free assessment", href: "/assessment/" }],
+      visual: {
+        kind: "photo",
+        photo: { src: "/assets/photos/v2/registration-feature.jpg", alt: "Front-desk coordinator at the practice reception, working with a visitor at the counter", caption: "Practice setup" },
+        note: "Every application tracked to a decision",
+      },
+    },
+    sections: [
+      {
+        kind: "cards",
+        eyebrow: "What we handle",
+        title: "From application",
+        accent: "to an effective date.",
+        cols: 3,
+        items: [
+          { icon: "send", title: "Payer enrollment", body: "Applications prepared for commercial plans, Medicare and Medicaid, and followed up until each one is decided." },
+          { icon: "id", title: "CAQH profile", body: "Provider profiles kept complete and re-attested on schedule, so plans that rely on them can see current details." },
+          { icon: "fileCheck", title: "Provider data", body: "NPI, taxonomy, licenses and practice locations checked so they match across every application." },
+          { icon: "calendar", title: "Re-credentialing", body: "Renewal and re-credentialing dates tracked, so no provider lapses with a plan." },
+          { icon: "coins", title: "EFT and ERA enrollment", body: "Electronic payments and remittances set up with each payer as part of enrollment." },
+          { icon: "building", title: "New providers and locations", body: "Enrollment started as soon as start dates and locations are known." },
+        ],
+      },
+      {
+        kind: "steps",
+        eyebrow: "How it works",
+        title: "One tracked application",
+        accent: "per provider and plan.",
+        items: [
+          { title: "Gather the details", body: "Licenses, NPI, CAQH access, malpractice cover and practice locations, collected once." },
+          { title: "Submit applications", body: "Each plan's application prepared and sent in its required format." },
+          { title: "Follow up", body: "Every application followed up on a schedule until it is approved or needs more information." },
+          { title: "Record and track", body: "Effective dates and provider numbers recorded, and renewal dates tracked." },
+        ],
+      },
+      {
+        kind: "statement",
+        text: "Payers set the timeline.",
+        accent: "We make sure nothing waits on us.",
+        sub: "Approval can take weeks or months depending on the plan, so we start early and you always know where each application stands.",
+      },
+    ],
+    faq: [
+      { q: "How long does credentialing take?", a: "It depends on the payer, from a few weeks to several months. We start as early as possible and follow up on a set schedule." },
+      { q: "Do you keep our CAQH profiles current?", a: "Yes. Profiles are kept complete and re-attested on schedule for the plans that use them." },
+      { q: "Can you enroll a new provider or location?", a: "Yes. Tell us the start date and we'll begin the applications straight away." },
+    ],
+    cta: {
+      title: "Get every provider enrolled",
+      accent: "before the first visit.",
+      body: "Tell us which providers and plans you need, and we'll show you how each application would be tracked.",
+      actions: [DEMO, { label: "Contact the team", href: "/contact/" }],
+    },
+  },
+
+  /* -------------------------------------------- payer contracts (draft) */
+  // Update note 2.6: written; live once ConvergeFlow confirms the service (remove `draft`).
+  {
+    route: "/services/payer-contracts/",
+    label: "Payer contract review",
+    group: "services",
+    draft: true,
+    seo: {
+      title: "Payer Contract Review & Negotiation | ConvergeFlow",
+      description: "Fee schedule review and payer contract negotiation support for dental and medical practices: underpayments found, rates compared, renegotiation prepared.",
+    },
+    hero: {
+      eyebrow: "Practice setup · Payer contracts",
+      title: "Paid what",
+      accent: "your contract says.",
+      lead: "We compare what payers actually pay with your contracted fee schedules, find the gaps, and prepare the evidence for renegotiation, so decisions about which plans to keep rest on numbers.",
+      actions: [DEMO, { label: "Free assessment", href: "/assessment/" }],
+      visual: {
+        kind: "photo",
+        photo: { src: "/assets/photos/v2/about-payments.jpg", alt: "Payment specialist working through payer statements with a calculator and laptop", caption: "Fee schedule review" },
+        note: "Every payment checked against the contract",
+      },
+    },
+    sections: [
+      {
+        kind: "cards",
+        eyebrow: "What we handle",
+        title: "From fee schedule",
+        accent: "to the negotiating table.",
+        cols: 3,
+        items: [
+          { icon: "file", title: "Fee schedule review", body: "Contracted rates loaded and compared with what each payer actually paid." },
+          { icon: "alert", title: "Underpayments", body: "Short payments flagged by payer and procedure, and followed up for recovery." },
+          { icon: "chart", title: "Rate comparison", body: "Your most frequent procedures compared across payers, so the weakest contracts stand out." },
+          { icon: "scale", title: "Renegotiation support", body: "Requests prepared with your volume and payment data. You decide and you sign." },
+          { icon: "route", title: "Network decisions", body: "The numbers behind keeping, renegotiating or leaving a plan." },
+          { icon: "calendar", title: "Contract calendar", body: "Renewal and notice dates tracked, so no window to renegotiate is missed." },
+        ],
+      },
+      {
+        kind: "statement",
+        text: "You sign your contracts.",
+        accent: "We bring the evidence.",
+        sub: "Payers decide whether to change their rates. We prepare the case, track the response and check that agreed rates are actually paid.",
+      },
+    ],
+    faq: [
+      { q: "Can you guarantee higher rates?", a: "No. Payers decide whether to change rates. We prepare the evidence and the request, and check that any agreed change is paid correctly." },
+      { q: "What do you need from us?", a: "Your payer contracts and fee schedules, and access to remittances, so contracted and paid amounts can be compared." },
+      { q: "Do you negotiate on our behalf?", a: "We prepare and support the negotiation; the decision and the signature stay with your practice." },
+    ],
+    cta: {
+      title: "Find out whether you're paid",
+      accent: "what your contracts say.",
+      body: "Bring a fee schedule and a month of remittances, and we'll show you where the gaps are.",
+      actions: [DEMO, { label: "Contact the team", href: "/contact/" }],
     },
   },
 ];

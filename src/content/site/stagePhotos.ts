@@ -22,6 +22,15 @@ export const STAGE_PHOTOS = set("a", [
   ["ar-reporting", "50% 50%", "Practice manager and accounts specialist discussing charts on a wall screen"],
 ]);
 
+/** Hero photos for pages that share a stage (see STAGE_VARIANTS), so they don't show the dental scene. */
+export const VARIANT_PHOTOS: Record<string, StagePhoto> = {
+  "/services/medical-coding/": {
+    src: "/assets/photos/v2/claims-feature.jpg",
+    pos: "70% 50%",
+    alt: "Coding specialist checking an encounter's documentation against the claim at her dual-monitor workstation",
+  },
+};
+
 /** The Services hub's process panel. */
 export const HUB_RAIL_PHOTOS = set("b", [
   ["registration", "60% 50%", "Receptionist entering a new patient's details on a tablet at check-in"],

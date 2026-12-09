@@ -258,7 +258,7 @@ export function ProcessRail({ groups }: { groups: JourneyGroup[] }) {
                   const photo = HUB_RAIL_PHOTOS[i];
                   return (
                     <span key={s.href} className={styles.showPhoto} data-on={i === active || undefined}>
-                      <Image src={photo.src} alt="" fill quality={85} sizes="(min-width: 1100px) 44vw, 1px" style={{ objectPosition: photo.pos }} />
+                      <Image src={photo.src} alt={photo.alt} fill quality={85} sizes="(min-width: 1100px) 44vw, 1px" style={{ objectPosition: photo.pos }} />
                     </span>
                   );
                 })}

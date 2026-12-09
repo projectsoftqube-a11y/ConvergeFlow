@@ -1,10 +1,11 @@
 "use client";
 
-import { useId, useRef, useState, useTransition, type ChangeEvent, type CSSProperties, type FocusEvent, type FormEvent } from "react";
-import { sendDemoRequest } from "@/app/demo/actions";
+import { Suspense, useId, useRef, useState, useTransition, type ChangeEvent, type CSSProperties, type FocusEvent, type FormEvent, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
+import { sendDemoRequest, type DemoResult } from "@/app/demo/actions";
 import { useMotion } from "@/components/motion/useMotion";
 import { gsap } from "@/lib/gsap";
-import { CONTROLS, FIELDS, TRAP_NAME, check, demoTopics, type Field } from "@/lib/demoForm";
+import { CONTROLS, FIELDS, TRAP_NAME, check, demoTopics, stagesFromQuery, type Field } from "@/lib/demoForm";
 import { onSiteReady } from "@/lib/siteReady";
 import { CONTACT } from "@/content/site/company";
 import { DEMO_FORM, FORM_NOTICE } from "@/content/site/forms";
@@ -23,8 +24,8 @@ type FieldEl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
 
-/** The form in three short steps: about you, your practice, what to discuss. */
-const STEPS: { title: string; icon: IconName; fields: string[] }[] = [
+/** The demo form in three short steps: about you, your practice, what to discuss. */
+const STEPS: WizardConfig["steps"] = [
   { title: "About you", icon: "user", fields: ["First name", "Last name", "Work email"] },
   { title: "Your practice", icon: "building", fields: ["Practice or organization", "Practice type", "Primary PMS or EHR"] },
   { title: "Your workflow", icon: "route", fields: ["What would you like to discuss?"] },
@@ -42,26 +43,105 @@ function Arrow({ back = false }: { back?: boolean }) {
 
 /* ------------------------------------------------------------------ form */
 
-/**
- * The request form as a wide three-step card: a stepper across the top (the
- * line fills as you go), one short group of fields at a time in a row, Back
- * and Next below. The last step adds the topics to cover as chips, then
- * Submit sends the request by email through a Server Action; the card then
- * shows a confirmation, or an error with a direct email link.
+/*
+ * Proposal mode: the Pricing page's "Request a proposal" opens this form at
+ * /demo/?intent=proposal&stages=…, and the stages chosen there come with it.
+ * These read the URL, so each sits in its own <Suspense> (the rest of the form
+ * is prerendered as usual); the fallback is the plain demo form.
  */
-function DemoWizard({ topics }: { topics: string[] }) {
+const isProposal = (params: URLSearchParams) => params.get("intent") === "proposal";
+
+function FormTitle() {
+  return <>{isProposal(useSearchParams()) ? "Request a proposal" : DEMO_FORM.title}</>;
+}
+
+function SubmitLabel() {
+  return <>{isProposal(useSearchParams()) ? "Request a Proposal" : DEMO_FORM.submit}</>;
+}
+
+/** The stages chosen on the Pricing page, ticked (untick any to leave it out), and the request marked as a proposal request. */
+function ProposalScope() {
+  const id = useId();
+  const params = useSearchParams();
+  if (!isProposal(params)) return null;
+  const stages = stagesFromQuery(params.get("stages"));
+  return (
+    <div className={styles.topics} role="group" aria-labelledby={`${id}-scope`}>
+      <input type="hidden" name="intent" value="proposal" />
+      <p id={`${id}-scope`} className={styles.topicsLabel}>
+        Stages for your proposal <span className={styles.optional}>(chosen on the Pricing page)</span>
+      </p>
+      {stages.length ? (
+        <div className={styles.topicChips}>
+          {stages.map((st) => (
+            <label key={st} className={styles.topic}>
+              <input type="checkbox" name="stages" value={st} defaultChecked />
+              <Icon name="check" />
+              {st}
+            </label>
+          ))}
+        </div>
+      ) : (
+        <p className={styles.optional}>No stages chosen yet. Tell us above which work you&rsquo;d like our team to own.</p>
+      )}
+    </div>
+  );
+}
+
+/** The topics to cover, as chips (the browser keeps their state; the chips style themselves from :checked). */
+export function TopicChips({ topics, label = "Topics to cover" }: { topics: string[]; label?: string }) {
+  const id = useId();
+  if (!topics.length) return null;
+  return (
+    <div className={styles.topics} role="group" aria-labelledby={`${id}-topics`}>
+      <p id={`${id}-topics`} className={styles.topicsLabel}>
+        {label} <span className={styles.optional}>(optional)</span>
+      </p>
+      <div className={styles.topicChips}>
+        {topics.map((t) => (
+          <label key={t} className={styles.topic}>
+            <input type="checkbox" name="topics" value={t} />
+            <Icon name="check" />
+            {t}
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** What a request form needs: its steps and fields, its labels, the Server Action that sends it and any extras for the last step. */
+export type WizardConfig = {
+  steps: { title: string; icon: IconName; fields: string[] }[];
+  fields: Field[];
+  title: ReactNode;
+  submit: ReactNode;
+  sentTitle: string;
+  sentBody: string;
+  send: (data: FormData) => Promise<DemoResult>;
+  extras?: ReactNode;
+};
+
+/**
+ * A request form as a wide multi-step card: a stepper across the top (the
+ * line fills as you go), one short group of fields at a time in a row, Back
+ * and Next below. The last step can add extras (topics, proposal stages),
+ * then Submit sends the request by email through a Server Action; the card
+ * then shows a confirmation, or an error with a direct email link.
+ */
+export function RequestWizard({ config }: { config: WizardConfig }) {
+  const { steps, fields } = config;
   const id = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [picked, setPicked] = useState<string[]>([]);
   const [chars, setChars] = useState(0);
   const [sending, startSending] = useTransition();
   const [failure, setFailure] = useState<{ text: string; mailto: boolean } | null>(null);
   const [sentTo, setSentTo] = useState("");
-  const last = STEPS.length - 1;
+  const last = steps.length - 1;
 
-  const fieldsOf = (k: number) => STEPS[k].fields.map((label) => FIELDS.find((f) => f.label === label)).filter((f): f is Field => Boolean(f));
+  const fieldsOf = (k: number) => steps[k].fields.map((label) => fields.find((f) => f.label === label)).filter((f): f is Field => Boolean(f));
 
   const setError = (label: string, msg: string) =>
     setErrors((e) => {
@@ -103,12 +183,12 @@ function DemoWizard({ topics }: { topics: string[] }) {
     setFailure(null);
     startSending(async () => {
       try {
-        const res = await sendDemoRequest(data);
+        const res = await config.send(data);
         if (res.ok) return setSentTo(String(data.get("email") ?? ""));
         if (res.fields) {
           const bad = res.fields;
           setErrors(bad);
-          setStep(Math.max(0, STEPS.findIndex((st) => st.fields.some((label) => bad[label]))));
+          setStep(Math.max(0, steps.findIndex((st) => st.fields.some((label) => bad[label]))));
           return setFailure({ text: res.error, mailto: false });
         }
         setFailure({ text: res.error, mailto: true });
@@ -127,10 +207,10 @@ function DemoWizard({ topics }: { topics: string[] }) {
             <Icon name="check" />
           </span>
           <p className={styles.wizTitle} tabIndex={-1} ref={(el) => el?.focus()}>
-            {DEMO_FORM.sentTitle}
+            {config.sentTitle}
           </p>
           <p className={styles.sentBody}>
-            {DEMO_FORM.sentBody} <b>{sentTo}</b>.
+            {config.sentBody} <b>{sentTo}</b>.
           </p>
         </div>
       </div>
@@ -140,17 +220,17 @@ function DemoWizard({ topics }: { topics: string[] }) {
     <form ref={formRef} className={styles.wizard} onSubmit={onSubmit} noValidate aria-labelledby={`${id}-title`}>
       <div className={styles.wizHead}>
         <p id={`${id}-title`} className={styles.wizTitle}>
-          {DEMO_FORM.title}
+          {config.title}
         </p>
         <p className={styles.wizStep} aria-live="polite">
-          Step {step + 1} of {STEPS.length}
+          Step {step + 1} of {steps.length}
         </p>
       </div>
-      <ol className={styles.stepper} style={vars({ "--p": step / (STEPS.length - 1) })}>
+      <ol className={styles.stepper} style={vars({ "--p": step / Math.max(1, steps.length - 1) })}>
         <span className={styles.stepLine} aria-hidden="true">
           <i />
         </span>
-        {STEPS.map((st, k) => (
+        {steps.map((st, k) => (
           <li key={st.title}>
             <button type="button" className={styles.stepNode} aria-current={k === step ? "step" : undefined} data-done={k < step || undefined} onClick={() => go(k)} disabled={k > step + 1}>
               <span className={styles.stepDot} aria-hidden="true">
@@ -165,7 +245,7 @@ function DemoWizard({ topics }: { topics: string[] }) {
         ))}
       </ol>
 
-      {STEPS.map((st, k) => (
+      {steps.map((st, k) => (
         <fieldset key={st.title} className={styles.panel} hidden={k !== step}>
           <legend className="visually-hidden">{st.title}</legend>
           {fieldsOf(k).map((f) => {
@@ -225,22 +305,7 @@ function DemoWizard({ topics }: { topics: string[] }) {
               </div>
             );
           })}
-          {k === last && topics.length > 0 && (
-            <div className={styles.topics} role="group" aria-labelledby={`${id}-topics`}>
-              <p id={`${id}-topics`} className={styles.topicsLabel}>
-                Topics to cover <span className={styles.optional}>(optional)</span>
-              </p>
-              <div className={styles.topicChips}>
-                {topics.map((t) => (
-                  <label key={t} className={styles.topic}>
-                    <input type="checkbox" name="topics" value={t} checked={picked.includes(t)} onChange={() => setPicked((p) => (p.includes(t) ? p.filter((x) => x !== t) : [...p, t]))} />
-                    <Icon name="check" />
-                    {t}
-                  </label>
-                ))}
-              </div>
-            </div>
-          )}
+          {k === last && config.extras}
         </fieldset>
       ))}
 
@@ -287,12 +352,12 @@ function DemoWizard({ topics }: { topics: string[] }) {
         )}
         {step < last ? (
           <button type="button" className={styles.next} onClick={() => go(step + 1)}>
-            Next: {STEPS[step + 1].title}
+            Next: {steps[step + 1].title}
             <Arrow />
           </button>
         ) : (
           <button type="submit" className={styles.next} disabled={sending} aria-describedby={`${id}-notice`}>
-            {sending ? "Sending…" : DEMO_FORM.submit}
+            {sending ? "Sending…" : config.submit}
             <Arrow />
           </button>
         )}
@@ -303,11 +368,38 @@ function DemoWizard({ topics }: { topics: string[] }) {
 
 /* ------------------------------------------------------------------ hero */
 
+/** The demo form: topics to tick, and in proposal mode the stages chosen on the Pricing page. */
+const demoConfig = (topics: string[]): WizardConfig => ({
+  steps: STEPS,
+  fields: FIELDS,
+  title: (
+    <Suspense fallback={DEMO_FORM.title}>
+      <FormTitle />
+    </Suspense>
+  ),
+  submit: (
+    <Suspense fallback={DEMO_FORM.submit}>
+      <SubmitLabel />
+    </Suspense>
+  ),
+  sentTitle: DEMO_FORM.sentTitle,
+  sentBody: DEMO_FORM.sentBody,
+  send: sendDemoRequest,
+  extras: (
+    <>
+      <Suspense fallback={null}>
+        <ProposalScope />
+      </Suspense>
+      <TopicChips topics={topics} />
+    </>
+  ),
+});
+
 /**
- * Demo hero: the promise centred, then the three-step request form as a wide
+ * A request page's hero: the promise centred, then the request form as a wide
  * card below it, lit from above, with a direct line to the team underneath.
  */
-function DemoHero({ page, topics }: { page: SitePage; topics: string[] }) {
+export function RequestHero({ page, config }: { page: SitePage; config: WizardConfig }) {
   const ref = useRef<HTMLElement>(null);
   useHeroIntro(ref);
 
@@ -336,7 +428,7 @@ function DemoHero({ page, topics }: { page: SitePage; topics: string[] }) {
 
         <div className={styles.formCol} data-wizard>
           <span className={styles.formGlow} aria-hidden="true" />
-          <DemoWizard topics={topics} />
+          <RequestWizard config={config} />
           <p className={styles.direct}>
             Prefer to talk first? <a href={`mailto:${CONTACT.email}`}>Email {CONTACT.name.split(" ")[0]}</a> or call <a href={`tel:${CONTACT.tel}`}>{CONTACT.phone}</a>
           </p>
@@ -349,7 +441,7 @@ function DemoHero({ page, topics }: { page: SitePage; topics: string[] }) {
 /* --------------------------------------------------------- after a request */
 
 /** "What happens after a request": the four steps along a track a light runs down, each a lit node with its note. */
-function AfterRequest({ s }: { s: Of<"steps"> }) {
+export function AfterRequest({ s }: { s: Of<"steps"> }) {
   const ref = useRef<HTMLElement>(null);
   useMotion(ref, ({ motion }) => {
     if (!motion) return;
@@ -390,8 +482,8 @@ function AfterRequest({ s }: { s: Of<"steps"> }) {
 
 /* ---------------------------------------------------------------- agenda */
 
-/** "What the conversation covers", as an agenda: three numbered items on a light sheet, joined by a margin line. */
-function Agenda({ s }: { s: Of<"cards"> }) {
+/** "What the conversation covers", as an agenda: numbered items on a light sheet, joined by a margin line. */
+export function Agenda({ s, sheet = { title: "Demo agenda", sub: "Your workflow, the stages in question, owners and reporting" } }: { s: Of<"cards">; sheet?: { title: string; sub: string } }) {
   const ref = useRef<HTMLElement>(null);
   useMotion(ref, ({ motion }) => {
     if (!motion) return;
@@ -414,8 +506,8 @@ function Agenda({ s }: { s: Of<"cards"> }) {
               <Icon name="calendar" />
             </span>
             <span>
-              <b>Demo agenda</b>
-              <small>Your workflow, the stages in question, owners and reporting</small>
+              <b>{sheet.title}</b>
+              <small>{sheet.sub}</small>
             </span>
           </header>
           <ol className={styles.items}>
@@ -445,7 +537,7 @@ export function DemoPage({ page }: { page: SitePage }) {
   const topics = demoTopics(page);
   return (
     <>
-      <DemoHero page={page} topics={topics} />
+      <RequestHero page={page} config={demoConfig(topics)} />
       {page.sections.map((s, k) => {
         if (s.kind === "cards") return <Agenda key={k} s={s} />;
         if (s.kind === "steps") return <AfterRequest key={k} s={s} />;

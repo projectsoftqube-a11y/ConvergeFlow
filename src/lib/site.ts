@@ -1,19 +1,27 @@
 /**
- * Marketing-site origin and indexing switches.
+ * Marketing-site origin and indexing.
  *
  * The SEO package uses `https://marketing-domain.invalid` as a placeholder that
- * must never ship. Canonicals and JSON-LD are only rendered once
- * NEXT_PUBLIC_SITE_URL holds the confirmed origin, and every page stays
- * noindex until NEXT_PUBLIC_ALLOW_INDEXING is explicitly "true".
+ * must never ship. Canonicals, JSON-LD and the sitemap use the site's origin:
+ * NEXT_PUBLIC_SITE_URL when set, otherwise the production domain Vercel
+ * provides (server-only; every importer of this module is a server file).
+ * Without either (local dev) they are left out. The site is live, so every
+ * page may be indexed (Vercel adds noindex to preview deployments itself).
  */
 const PLACEHOLDER = "https://marketing-domain.invalid";
 
-const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "") ?? "";
+const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const raw = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || (vercel ? `https://${vercel}` : "")).replace(/\/+$/, "");
 export const SITE_URL: string | null = raw && !raw.includes("marketing-domain.invalid") ? raw : null;
 
-const ALLOW_INDEXING = process.env.NEXT_PUBLIC_ALLOW_INDEXING === "true" && SITE_URL !== null;
+export const ROBOTS = { index: true, follow: true };
 
-export const ROBOTS = ALLOW_INDEXING ? { index: true, follow: true } : { index: false, follow: false };
+/**
+ * Google Search Console ownership check (update note 1.1): the "HTML tag"
+ * method's content value, set as GOOGLE_SITE_VERIFICATION in the deployment's
+ * environment. Rendered as <meta name="google-site-verification"> when set.
+ */
+export const GOOGLE_VERIFICATION = process.env.GOOGLE_SITE_VERIFICATION?.trim() || undefined;
 
 /** Canonical URL for a route, or undefined while the origin is unconfirmed. */
 export const canonicalFor = (route: string) => (SITE_URL ? `${SITE_URL}${route}` : undefined);

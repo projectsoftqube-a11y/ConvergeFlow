@@ -8,9 +8,9 @@ import { useMotion } from "@/components/motion/useMotion";
 import { gsap } from "@/lib/gsap";
 import { onSiteReady } from "@/lib/siteReady";
 import { liveHref } from "@/content/navigation";
-import { JOURNEY, STAGES } from "@/content/site/services";
-import { STAGE_PHOTOS } from "@/content/site/stagePhotos";
-import type { Section, SitePage } from "@/content/site/types";
+import { JOURNEY, STAGES, stageIndexOf } from "@/content/site/services";
+import { STAGE_PHOTOS, VARIANT_PHOTOS } from "@/content/site/stagePhotos";
+import type { IconName, Section, SitePage } from "@/content/site/types";
 import { Rich } from "@/components/content/Rich";
 import { Aurora } from "@/components/fx/Aurora";
 import { FloodLayer } from "@/components/fx/FloodLayer";
@@ -19,12 +19,16 @@ import { Icon } from "@/components/site/Icon";
 import { PaperDoc } from "@/components/site/Paper";
 import { SiteSection } from "@/components/site/Sections";
 import { SectionHead } from "@/components/site/Title";
+import { ResultsStrip } from "@/components/home/Proof";
 import { WhoDoesWhat } from "./ServicesHub";
 import { AnatomyShowcase, BalanceShowcase, CadenceShowcase, StageStatement } from "./StageFeatures";
 import { STAGE_ICONS, pad } from "./stageMeta";
 import styles from "./StagePage.module.css";
 
 type Of<K extends Section["kind"]> = Extract<Section, { kind: K }>;
+
+/** Icons for pages that share a stage (medical coding shares the coding stage's place). */
+const VARIANT_ICONS: Record<string, IconName> = { "/services/medical-coding/": "steth" };
 
 /** Props that make a card turn light on hover (with <FloodLayer /> inside it). */
 const flood = { "data-flood": "", "data-glow": "", onPointerEnter: setFloodOrigin, onPointerLeave: setFloodOrigin };
@@ -50,7 +54,8 @@ function Arrow({ back = false }: { back?: boolean }) {
 function StageHero({ page, i }: { page: SitePage; i: number }) {
   const ref = useRef<HTMLElement>(null);
   const hero = page.hero;
-  const photo = STAGE_PHOTOS[i];
+  const photo = VARIANT_PHOTOS[page.route] ?? STAGE_PHOTOS[i];
+  const icon = VARIANT_ICONS[page.route] ?? STAGE_ICONS[i];
   const doc = hero.visual.kind === "document" ? hero.visual.doc : null;
   const num = pad(i + 1);
 
@@ -119,7 +124,7 @@ function StageHero({ page, i }: { page: SitePage; i: number }) {
             </p>
             <span className={styles.stageChip} data-intro data-chip>
               <span className={styles.stageChipIcon} aria-hidden="true">
-                <Icon name={STAGE_ICONS[i]} />
+                <Icon name={icon} />
               </span>
               Stage {num} <i>/ {pad(STAGES.length)}</i>
             </span>
@@ -127,7 +132,7 @@ function StageHero({ page, i }: { page: SitePage; i: number }) {
           <h1 id="page-title" className={styles.heroTitle} data-intro>
             <span className={styles.line} data-line>
               {hero.title}
-            </span>
+            </span>{" "}
             {hero.accent && (
               <span className={`${styles.line} ${styles.lineAccent}`} data-line>
                 {hero.accent}
@@ -153,7 +158,7 @@ function StageHero({ page, i }: { page: SitePage; i: number }) {
             <span className={styles.halo} aria-hidden="true" />
             <div className={styles.photoCard} data-intro data-photo aria-hidden="true">
               <span className={styles.photoImg} data-photo-img>
-                <Image src={photo.src} alt="" fill priority quality={85} sizes="(min-width: 1100px) 34vw, 90vw" style={{ objectPosition: photo.pos }} />
+                <Image src={photo.src} alt={photo.alt} fill priority quality={85} sizes="(min-width: 1100px) 34vw, 90vw" style={{ objectPosition: photo.pos }} />
               </span>
               <span className={styles.photoShade} />
               <span className={styles.photoTag}>
@@ -182,7 +187,7 @@ function StageHero({ page, i }: { page: SitePage; i: number }) {
                 </text>
               </svg>
               <span className={styles.sealCore}>
-                <Icon name={STAGE_ICONS[i]} />
+                <Icon name={icon} />
               </span>
             </span>
 
@@ -200,8 +205,12 @@ function StageHero({ page, i }: { page: SitePage; i: number }) {
 
 /* ------------------------------------------------- where this stage sits */
 
-/** A white panel rising over the hero: the eight stages, this one lit, the rest one click away. */
-function StageNav({ i }: { i: number }) {
+/**
+ * A white panel rising over the hero: the eight stages, this one lit, the rest
+ * one click away. `here` names the lit stage when the page is a variant of it
+ * (medical coding at the coding stage).
+ */
+function StageNav({ i, here }: { i: number; here?: string }) {
   const ref = useRef<HTMLElement>(null);
   const groupOf = (k: number) => JOURNEY.findIndex((g) => g.stages.some((s) => s.href === STAGES[k].href));
   const gi = groupOf(i);
@@ -251,7 +260,7 @@ function StageNav({ i }: { i: number }) {
                       <Icon name={STAGE_ICONS[k]} />
                     </span>
                     <span className={styles.navNum}>{pad(k + 1)}</span>
-                    <span className={styles.navLabel}>{s.label}</span>
+                    <span className={styles.navLabel}>{k === i && here ? here : s.label}</span>
                   </>
                 );
                 return (
@@ -437,7 +446,8 @@ function StageLinks({ i }: { i: number }) {
  */
 export function StagePage({ page }: { page: SitePage }) {
   const ref = useRef<HTMLDivElement>(null);
-  const i = Math.max(0, STAGES.findIndex((s) => s.href === page.route));
+  const i = Math.max(0, stageIndexOf(page.route));
+  const variant = STAGES[i]?.href !== page.route;
 
   // Cards rise into place in sequence as each grid scrolls into view.
   useMotion(ref, ({ motion }) => {
@@ -460,7 +470,7 @@ export function StagePage({ page }: { page: SitePage }) {
   return (
     <div ref={ref}>
       <StageHero page={page} i={i} />
-      <StageNav i={i} />
+      <StageNav i={i} here={variant ? page.label : undefined} />
       {page.sections.map((s, k) => {
         if (s.kind === "cards") return <FloodCards key={k} s={s} />;
         if (s.kind === "steps") return <LightSteps key={k} s={s} />;
@@ -471,6 +481,8 @@ export function StagePage({ page }: { page: SitePage }) {
         if (s.kind === "cadence") return <CadenceShowcase key={k} s={s} />;
         return <SiteSection key={k} s={s} />;
       })}
+      {/* Results strip (update note 2.8): renders nothing until approved, sourced figures exist */}
+      <ResultsStrip />
       <StageLinks i={i} />
     </div>
   );

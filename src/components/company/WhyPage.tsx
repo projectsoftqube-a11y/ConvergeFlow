@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { useMotion } from "@/components/motion/useMotion";
 import { gsap } from "@/lib/gsap";
 import { onSiteReady } from "@/lib/siteReady";
@@ -60,6 +60,45 @@ const COMPARE: {
   },
 ];
 
+/**
+ * The second comparison (update note): an offshore billing vendor, on the four
+ * points the note names. The left side is phrased as what to ask, since
+ * vendors differ; the right side restates what the site already commits to.
+ */
+const VENDOR: typeof COMPARE = [
+  { icon: "user", item: "Who owns your account", before: "Often a shared queue", after: "A named owner for every handoff" },
+  { icon: "fileCheck", item: "Proof of the work", before: "Kept in the vendor's own tools", after: "Payer references, dates and captures you keep" },
+  { icon: "link", item: "Results in your system", before: "Sent as a report to re-key", after: "Written back to your practice system" },
+  { icon: "shield", item: "Agreements and access", before: "Terms vary; ask before sharing data", after: "Agreed before any data is shared" },
+];
+
+/** The two comparisons the slider switches between. */
+const COMPARISONS: {
+  tab: string;
+  before: { icon: IconName; title: string; sub: string; chip: string };
+  afterChip: string;
+  rows: typeof COMPARE;
+  label: string;
+  note: string;
+}[] = [
+  {
+    tab: "vs a dashboard alone",
+    before: { icon: "chart", title: "A dashboard alone", sub: "The problem is reported.", chip: "Reported" },
+    afterChip: "Handled",
+    rows: COMPARE,
+    label: "Compare a dashboard alone with the ConvergeFlow team",
+    note: "Illustrative example · drag the divider to compare",
+  },
+  {
+    tab: "vs an offshore billing vendor",
+    before: { icon: "users", title: "A typical offshore vendor", sub: "Ask what you would actually get.", chip: "Varies" },
+    afterChip: "Standard",
+    rows: VENDOR,
+    label: "Compare a typical offshore billing vendor with ConvergeFlow",
+    note: "Illustrative comparison: vendors differ, so ask any vendor these four questions · drag the divider to compare",
+  },
+];
+
 /** A small picture of each reason, taken from its own card. */
 const REASON_TAGS: Partial<Record<IconName, string[]>> = {
   tooth: ["CDT codes", "Tooth & surface", "Narratives", "Attachments"],
@@ -75,12 +114,14 @@ const LEAD_PHOTO = "/assets/photos/v2/why-lead.jpg";
 /**
  * Why hero: the statement centred over a split panel. Drag the divider (or
  * use the arrow keys on it) to compare a dashboard alone, which reports the
- * problem, with the team, which fixes it.
+ * problem, or an offshore billing vendor, with the team, which fixes it.
  */
 function WhyHero({ page }: { page: SitePage }) {
   const ref = useRef<HTMLElement>(null);
   const cmp = useRef<HTMLDivElement>(null);
   const range = useRef<HTMLInputElement>(null);
+  const [which, setWhich] = useState(0);
+  const c = COMPARISONS[which];
   useHeroIntro(ref);
   const v = page.hero.visual;
   const photo = v.kind === "photo" ? v.photo : null;
@@ -136,29 +177,37 @@ function WhyHero({ page }: { page: SitePage }) {
           <HeroCopy page={page} center />
         </div>
 
+        <div className={styles.switch} role="group" aria-label="Compare ConvergeFlow with" data-intro data-rise>
+          {COMPARISONS.map((cmpItem, k) => (
+            <button key={cmpItem.tab} type="button" className={styles.switchBtn} aria-pressed={which === k} onClick={() => setWhich(k)}>
+              {cmpItem.tab}
+            </button>
+          ))}
+        </div>
+
         <div ref={cmp} className={styles.compare} data-intro data-photo style={vars({ "--split": "50%" })}>
           <div className={`${styles.pane} ${styles.before}`}>
             <div className={styles.paneInner}>
               <header className={styles.paneHead}>
                 <span className={styles.paneIcon} aria-hidden="true">
-                  <Icon name="chart" />
+                  <Icon name={c.before.icon} />
                 </span>
                 <span>
-                  <span className={styles.paneTitle}>A dashboard alone</span>
-                  <span className={styles.paneSub}>The problem is reported.</span>
+                  <span className={styles.paneTitle}>{c.before.title}</span>
+                  <span className={styles.paneSub}>{c.before.sub}</span>
                 </span>
               </header>
               <ul className={styles.rows}>
-                {COMPARE.map((c) => (
-                  <li key={c.item} className={styles.row} data-row>
+                {c.rows.map((r) => (
+                  <li key={r.item} className={styles.row} data-row>
                     <span className={styles.rowIcon} aria-hidden="true">
-                      <Icon name={c.icon} />
+                      <Icon name={r.icon} />
                     </span>
                     <span className={styles.rowText}>
-                      <span className={styles.rowItem}>{c.item}</span>
-                      <span className={styles.rowState}>{c.before}</span>
+                      <span className={styles.rowItem}>{r.item}</span>
+                      <span className={styles.rowState}>{r.before}</span>
                     </span>
-                    <span className={styles.chip}>Reported</span>
+                    <span className={styles.chip}>{c.before.chip}</span>
                   </li>
                 ))}
               </ul>
@@ -170,7 +219,7 @@ function WhyHero({ page }: { page: SitePage }) {
               <header className={styles.paneHead}>
                 {photo ? (
                   <span className={styles.avatar}>
-                    <Image src={photo.src} alt="" fill quality={75} sizes="48px" />
+                    <Image src={photo.src} alt={photo.alt} aria-hidden="true" fill quality={75} sizes="48px" />
                   </span>
                 ) : (
                   <span className={styles.paneIcon} aria-hidden="true">
@@ -184,16 +233,16 @@ function WhyHero({ page }: { page: SitePage }) {
                 {note && <span className={styles.paneNote}>{note}</span>}
               </header>
               <ul className={styles.rows}>
-                {COMPARE.map((c) => (
-                  <li key={c.item} className={styles.row} data-row>
+                {c.rows.map((r) => (
+                  <li key={r.item} className={styles.row} data-row>
                     <span className={styles.rowIcon} aria-hidden="true">
                       <Icon name="check" />
                     </span>
                     <span className={styles.rowText}>
-                      <span className={styles.rowItem}>{c.item}</span>
-                      <span className={styles.rowState}>{c.after}</span>
+                      <span className={styles.rowItem}>{r.item}</span>
+                      <span className={styles.rowState}>{r.after}</span>
                     </span>
-                    <span className={styles.chip}>Handled</span>
+                    <span className={styles.chip}>{c.afterChip}</span>
                   </li>
                 ))}
               </ul>
@@ -214,11 +263,11 @@ function WhyHero({ page }: { page: SitePage }) {
             max={92}
             defaultValue={50}
             className={styles.range}
-            aria-label="Compare a dashboard alone with the ConvergeFlow team"
+            aria-label={c.label}
             onInput={(e) => setSplit(Number(e.currentTarget.value))}
           />
         </div>
-        <p className={styles.compareNote}>Illustrative example · drag the divider to compare</p>
+        <p className={styles.compareNote}>{c.note}</p>
       </div>
     </section>
   );
@@ -265,7 +314,7 @@ function Reasons({ s }: { s: Of<"cards"> }) {
               <li key={item.title} className={styles.cell} data-cell={k} data-lead={lead || undefined} data-card {...(lead ? {} : flood)}>
                 {lead ? (
                   <>
-                    <Image src={LEAD_PHOTO} alt="" fill quality={85} sizes="(min-width: 1100px) 46vw, 92vw" className={styles.cellPhoto} />
+                    <Image src={LEAD_PHOTO} alt="Specialist working late at two monitors, following a claim through to a decision" aria-hidden="true" fill quality={85} sizes="(min-width: 1100px) 46vw, 92vw" className={styles.cellPhoto} />
                     <span className={styles.cellShade} aria-hidden="true" />
                   </>
                 ) : (

@@ -30,10 +30,12 @@ const INITIALS = CONTACT.name
 const SUBJECT = "Managed RCM enquiry";
 const MAILTO = `mailto:${CONTACT.email}?subject=${encodeURIComponent(SUBJECT)}`;
 
-/** Where each door leads: practices write to the contact, clients sign in, patients go to their practice. */
+/** Where each door leads: practices write to the contact, clients sign in (or write, while the login is hidden), patients go to their practice. */
 const DOOR_ACTION: Partial<Record<IconName, { label: string; href: string; newTab?: boolean }>> = {
   building: { label: `Email ${FIRST}`, href: MAILTO },
-  users: { label: LOGIN_LABEL, href: LOGIN_URL, newTab: true },
+  users: LOGIN_URL
+    ? { label: LOGIN_LABEL, href: LOGIN_URL, newTab: true }
+    : { label: `Email ${FIRST}`, href: `mailto:${CONTACT.email}?subject=${encodeURIComponent("Client support")}` },
 };
 
 function Arrow() {
@@ -85,7 +87,7 @@ const CHANNELS: Channel[] = [
     icon: "phone",
     kicker: "Phone",
     value: CONTACT.phone,
-    sub: `Talk to ${FIRST} directly about your practice.`,
+    sub: `Talk to ${FIRST} directly about your practice. ${CONTACT.hours}.`,
     action: { label: "Call now", href: `tel:${CONTACT.tel}` },
     copy: { value: CONTACT.phone, label: "phone number" },
   },

@@ -7,6 +7,7 @@ const KIND_LABEL: Record<DocSpec["kind"], string> = {
   insurance: "Eligibility & benefits",
   auth: "Prior authorization",
   claim: "Claim preparation",
+  encounter: "Medical coding",
   transmission: "Claim submission",
   remittance: "Payment posting",
   denial: "Denial management",
@@ -24,6 +25,18 @@ function Detail({ kind }: { kind: DocSpec["kind"] }) {
           <span key={n} data-on={n === 30 || undefined}>
             <i />
             {n}
+          </span>
+        ))}
+      </div>
+    );
+  // A medical encounter: the three code sets on the claim, the diagnosis lit as linked to the service line.
+  if (kind === "encounter")
+    return (
+      <div className={styles.teeth} aria-hidden="true">
+        {["CPT", "ICD-10", "HCPCS"].map((c) => (
+          <span key={c} data-on={c === "ICD-10" || undefined}>
+            <i />
+            {c}
           </span>
         ))}
       </div>

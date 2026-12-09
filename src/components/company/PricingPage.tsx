@@ -13,6 +13,7 @@ import { Icon } from "@/components/site/Icon";
 import { SiteSection } from "@/components/site/Sections";
 import { SectionHead } from "@/components/site/Title";
 import { HeroCopy, useHeroIntro } from "@/components/services/InnerPage";
+import { FloodCards } from "@/components/services/StagePage";
 import { pad } from "@/components/services/stageMeta";
 import inner from "@/components/services/InnerPage.module.css";
 import styles from "./PricingPage.module.css";
@@ -153,11 +154,17 @@ function PricingHero({ page, factors }: { page: SitePage; factors: Factor[] }) {
 
 /* --------------------------------------------------------- scope builder */
 
+/** The request form in proposal mode, carrying the chosen stages: /demo/?intent=proposal&stages=patient-registration,dental-coding */
+const proposalHref = (hrefs: string[]) => {
+  const slugs = hrefs.map((h) => h.split("/").filter(Boolean).pop()).join(",");
+  return `/demo/?intent=proposal${slugs ? `&stages=${slugs}` : ""}`;
+};
+
 /**
  * "What we'll ask about", as a scope builder: pick the stages our team would
  * own (grouped as in the services), see the rest of what the conversation
  * covers, and watch a summary of the request build beside it. A planning aid:
- * nothing is priced and nothing is sent.
+ * nothing is priced; the chosen stages go to the request form with the button.
  */
 function ScopeBuilder({ s }: { s: Of<"cards"> }) {
   const [picked, setPicked] = useState<string[]>([]);
@@ -262,10 +269,10 @@ function ScopeBuilder({ s }: { s: Of<"cards"> }) {
               <span>Fee</span>
               <b>Set from this scope in a written proposal</b>
             </p>
-            <ButtonLink href="/demo/" variant="primary">
+            <ButtonLink href={proposalHref(chosen.map((st) => st.href))} variant="primary">
               Request a proposal
             </ButtonLink>
-            <p className={styles.sumNote}>A planning aid, not a quote. Nothing is sent from this page.</p>
+            <p className={styles.sumNote}>A planning aid, not a quote. The stages you choose go with your proposal request.</p>
           </aside>
         </div>
       </div>
@@ -397,7 +404,7 @@ function SignChecklist({ s }: { s: Of<"table"> }) {
         <SectionHead eyebrow={s.eyebrow} title={s.title} accent={s.accent} intro={s.intro} />
         <div className={styles.agreement} data-doc>
           <header className={styles.agreeHead}>
-            <Image src="/assets/logos/convergeflow-mark-onlight.png" alt="" width={180} height={180} className={styles.agreeMark} />
+            <Image src="/assets/logos/convergeflow-mark-onlight.png" alt="ConvergeFlow mark" aria-hidden="true" width={180} height={180} className={styles.agreeMark} />
             <span className={styles.agreeTitle}>Proposal checklist</span>
             <span className={styles.agreeTag}>{s.head[1]}</span>
           </header>
@@ -446,7 +453,8 @@ function SignChecklist({ s }: { s: Of<"table"> }) {
 
 /** Pricing: the price-tag hero, the scope builder, the steps to a proposal and the checklist to settle. */
 export function PricingPage({ page }: { page: SitePage }) {
-  const shapes = page.sections.find((x): x is Of<"cards"> => x.kind === "cards");
+  // the scope builder's cards (the "models" cards describe the two pricing models)
+  const shapes = page.sections.find((x): x is Of<"cards"> => x.kind === "cards" && x.id !== "models");
   // the stages in scope are the builder's first question; the ring shows the rest
   const factors = (shapes?.items ?? []).map((it) => ({
     title: it.title,
@@ -456,7 +464,7 @@ export function PricingPage({ page }: { page: SitePage }) {
     <>
       <PricingHero page={page} factors={factors} />
       {page.sections.map((s, k) => {
-        if (s.kind === "cards") return <ScopeBuilder key={k} s={s} />;
+        if (s.kind === "cards") return s.id === "models" ? <FloodCards key={k} s={s} /> : <ScopeBuilder key={k} s={s} />;
         if (s.kind === "steps") return <ProposalSteps key={k} s={s} />;
         if (s.kind === "table") return <SignChecklist key={k} s={s} />;
         return <SiteSection key={k} s={s} />;

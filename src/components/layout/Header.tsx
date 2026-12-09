@@ -6,7 +6,7 @@ import { Logo } from "@/components/ui/Logo";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { ButtonLink } from "@/components/ui/Button";
 import { getLenis } from "@/components/motion/SmoothScroll";
-import { DEMO_LINK, LOGIN_LABEL, LOGIN_URL, MAIN_NAV, type NavGroup, type NavLink } from "@/content/navigation";
+import { ASSESSMENT_LINK, DEMO_LINK, LOGIN_LABEL, LOGIN_URL, MAIN_NAV, type NavGroup, type NavLink } from "@/content/navigation";
 import { Icon } from "@/components/site/Icon";
 import { STAGE_ICONS } from "@/components/services/stageMeta";
 import { STAGES } from "@/content/site/services";
@@ -19,6 +19,9 @@ const DROPDOWNS = MAIN_NAV.filter(hasMenu);
 /** An icon for each menu link: the stage icons for services, then the audiences and the delivery pages. */
 const LINK_ICONS: Record<string, IconName> = {
   ...Object.fromEntries(STAGES.map((st, i) => [st.href, STAGE_ICONS[i]])),
+  "/services/medical-coding/": "steth",
+  "/services/credentialing/": "id",
+  "/services/payer-contracts/": "scale",
   "/industries/dental/": "tooth",
   "/industries/dso/": "building",
   "/industries/medical/": "steth",
@@ -216,11 +219,16 @@ export function Header() {
         </nav>
 
         <div className={styles.actions}>
-          {/* opens in a new tab, so the site stays open behind it */}
-          <a href={LOGIN_URL} className={styles.login} target="_blank" rel="noopener">
-            {LOGIN_LABEL}
-            <span className="visually-hidden"> (opens in a new tab)</span>
-          </a>
+          {/* opens in a new tab, so the site stays open behind it (hidden until the login has its final address) */}
+          {LOGIN_URL && (
+            <a href={LOGIN_URL} className={styles.login} target="_blank" rel="noopener">
+              {LOGIN_LABEL}
+              <span className="visually-hidden"> (opens in a new tab)</span>
+            </a>
+          )}
+          <SmartLink href={ASSESSMENT_LINK.href} className={styles.login} aria-current={pathname === ASSESSMENT_LINK.href ? "page" : undefined} onClick={close}>
+            {ASSESSMENT_LINK.label}
+          </SmartLink>
           <ButtonLink href={DEMO_LINK.href} size="sm" className={styles.cta} onClick={close}>
             {DEMO_LINK.label}
           </ButtonLink>
@@ -262,7 +270,7 @@ export function Header() {
                   {intro && <p className={styles.megaBody}>{intro.body}</p>}
                   <p className={styles.megaCount} aria-hidden="true">
                     <b>{String(columns.reduce((t, c) => t + c.links.length, 0)).padStart(2, "0")}</b>
-                    {group.label === "Services" ? "stages" : "pages"}
+                    {group.label === "Services" ? "services" : "pages"}
                   </p>
                   {/* the overview link, unless a link below already goes there (How It Works) */}
                   {group.href && !columns.some((c) => c.links.some((l) => l.href === group.href)) && (
@@ -288,7 +296,7 @@ export function Header() {
                             <li key={link.href} style={{ "--i": n } as React.CSSProperties}>
                               <SmartLink href={link.href} className={styles.megaLink} aria-current={link.href === pathname ? "page" : undefined} onClick={close}>
                                 <span className={styles.megaIcon} aria-hidden="true">
-                                  <Icon name={LINK_ICONS[link.href] ?? "check"} />
+                                  <Icon name={LINK_ICONS[link.href] ?? (link.href.startsWith("/resources/") ? "book" : "check")} />
                                 </span>
                                 <span className={styles.megaText}>
                                   <span className={styles.megaLabel}>{link.label}</span>
@@ -307,15 +315,7 @@ export function Header() {
                     </div>
                   ))}
                 </div>
-                <div className={styles.megaFoot}>
-                  <p>Not sure where to start? We&rsquo;ll walk through your workflow.</p>
-                  <SmartLink href={DEMO_LINK.href} className={styles.megaFootLink} onClick={close}>
-                    {DEMO_LINK.label}
-                    <span className={styles.megaArrow} aria-hidden="true">
-                      <ArrowRight />
-                    </span>
-                  </SmartLink>
-                </div>
+                {/* No "Not sure where to start?" prompt here: each page ends with one call to action (update note 1.8). */}
               </div>
             </div>
           </div>
@@ -340,10 +340,15 @@ export function Header() {
               </SmartLink>
             ) : null,
           )}
-          <a href={LOGIN_URL} className={styles.sheetLink} target="_blank" rel="noopener">
-            {LOGIN_LABEL}
-            <span className="visually-hidden"> (opens in a new tab)</span>
-          </a>
+          <SmartLink href={ASSESSMENT_LINK.href} className={styles.sheetLink} aria-current={pathname === ASSESSMENT_LINK.href ? "page" : undefined} onClick={() => setMobileOpen(false)}>
+            {ASSESSMENT_LINK.label}
+          </SmartLink>
+          {LOGIN_URL && (
+            <a href={LOGIN_URL} className={styles.sheetLink} target="_blank" rel="noopener">
+              {LOGIN_LABEL}
+              <span className="visually-hidden"> (opens in a new tab)</span>
+            </a>
+          )}
           <div className={`${styles.sheetCta} on-dark`}>
             <ButtonLink href={DEMO_LINK.href} onClick={() => setMobileOpen(false)}>
               {DEMO_LINK.label}

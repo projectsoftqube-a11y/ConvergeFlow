@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { gsap } from "@/lib/gsap";
 import { getLenis } from "@/components/motion/SmoothScroll";
 import { markSiteReady } from "@/lib/siteReady";
@@ -8,9 +8,19 @@ import { STAGES } from "@/content/site/services";
 import { Aurora } from "@/components/fx/Aurora";
 import styles from "./Preloader.module.css";
 
-/* The counter reaches 100% about 3.5s after navigation starts (later only on slow connections, capped at MAX_MS). */
-const MIN_MS = 3400;
-const MAX_MS = 7000;
+/* The counter reaches 100% about 2.2s after navigation starts (later only on slow connections, capped at MAX_MS).
+   It was 3.4s; content stays hidden until the loader opens, so this time counts straight into page speed. */
+const MIN_MS = 2200;
+const MAX_MS = 6000;
+/* Set once the loader has played, so later full page loads in the same browser session skip it. */
+const SEEN_KEY = "cf-loader-seen";
+const seenThisSession = () => {
+  try {
+    return sessionStorage.getItem(SEEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
 const R = 54;
 const RING = 2 * Math.PI * R;
 const PANELS = 6;
@@ -18,6 +28,12 @@ const WORD = "ConvergeFlow";
 const FLOW_FROM = 8; // "Flow" is set in mint
 const DIGITS = Array.from({ length: 10 }, (_, d) => d);
 const pad = (n: number) => String(n).padStart(2, "0");
+
+/* Client-only detection: false during SSR/hydration, true once mounted — so the loader's
+   counter and stage text never ship in the server HTML (CF-013). */
+const noopSubscribe = () => () => {};
+const onClient = () => true;
+const onServer = () => false;
 
 /**
  * Pace of the minimum timeline, in eight beats (one per stage): within each beat the
@@ -38,29 +54,38 @@ const paced = (t: number) => {
  * light and converge on the mark while a ring fills and the mark is revealed
  * clockwise; "ConvergeFlow" assembles letter by letter beneath it; rolling
  * odometer digits count to 100% in eight eased beats, settling on each stage
- * name, over about 3.5s from navigation start (longer only while a slow
+ * name, over about 2.2s from navigation start (longer only while a slow
  * connection is still loading fonts and files).
  *
  * At 100% the mark flashes and collapses, the letters and digits roll away,
  * and the screen opens in six panels sliding up from the centre while the
- * hero intro plays. Client-side navigations never show it; reduced motion
- * skips it; CSS keeps it hidden without JS and removes it if the script never
- * finishes.
+ * hero intro plays. It plays once per browser session: client-side
+ * navigations never show it, and later full page loads skip it. Reduced
+ * motion skips it; CSS keeps it hidden without JS and removes it if the
+ * script never finishes.
  */
 export function Preloader() {
   const ref = useRef<HTMLDivElement>(null);
   const [gone, setGone] = useState(false);
+  // Render only after mount (see onClient/onServer) so the loader markup is absent
+  // from the server HTML that crawlers and AI tools read first (CF-013).
+  const mounted = useSyncExternalStore(noopSubscribe, onClient, onServer);
 
   useEffect(() => {
+    if (!mounted) return;
     const root = ref.current;
     if (!root) return;
     const html = document.documentElement;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    // Reduced motion, or already played in this session: straight to the page.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || seenThisSession()) {
       markSiteReady();
       const id = requestAnimationFrame(() => setGone(true));
       return () => cancelAnimationFrame(id);
     }
+    try {
+      sessionStorage.setItem(SEEN_KEY, "1");
+    } catch {}
 
     html.classList.add("is-loading");
     // Lenis starts in a sibling effect that runs after this one.
@@ -165,9 +190,9 @@ export function Preloader() {
       // Not marking the site ready here: in development React re-runs this effect once,
       // and hero intros have their own failsafe if the loader never finishes.
     };
-  }, []);
+  }, [mounted]);
 
-  if (gone) return null;
+  if (!mounted || gone) return null;
 
   return (
     <div ref={ref} className={styles.root} aria-hidden="true">

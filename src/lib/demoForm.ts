@@ -3,7 +3,8 @@
  * feedback) and the Server Action that sends it (requests can be posted
  * without the form, so the server checks again).
  */
-import { DEMO_FORM, PRACTICE_TYPES } from "@/content/site/forms";
+import { ASSESSMENT_FORM, DEMO_FORM, LOCATION_COUNTS, PRACTICE_TYPES } from "@/content/site/forms";
+import { STAGES } from "@/content/site/services";
 import type { Section, SitePage } from "@/content/site/types";
 
 export type Field = { label: string; required: boolean };
@@ -35,7 +36,16 @@ export const CONTROLS: Record<string, Control> = {
   "Practice type": { name: "practiceType", kind: "select", options: PRACTICE_TYPES },
   "Primary PMS or EHR": { name: "pmsEhr", max: 100 },
   "What would you like to discuss?": { name: "discuss", kind: "textarea", max: 600 },
+  // Free assessment form
+  "Practice name": { name: "organization", autoComplete: "organization", min: 2, max: 100, pattern: /[\p{L}\p{N}]/u, patternMsg: "Please enter your practice name." },
+  Specialty: { name: "specialty", max: 100 },
+  "Number of locations": { name: "locations", kind: "select", options: LOCATION_COUNTS },
+  Phone: { name: "phone", type: "tel", autoComplete: "tel", max: 30, pattern: /^\+?[\d\s().-]{7,}$/, patternMsg: "Please enter a phone number, like +1 512 555 0100." },
+  "What should we look at first?": { name: "focus", kind: "textarea", max: 600 },
 };
+
+/** The assessment form's fields. */
+export const ASSESSMENT_FIELDS = ASSESSMENT_FORM.fields as Field[];
 
 /** Hidden spam trap: people never see it, bots fill it in. */
 export const TRAP_NAME = "cf-website";
@@ -56,4 +66,15 @@ export function check(f: Field, raw: string) {
 export function demoTopics(page: SitePage | undefined) {
   const covers = page?.sections.find((x): x is Extract<Section, { kind: "cards" }> => x.kind === "cards");
   return (covers?.items ?? []).map((it) => it.title);
+}
+
+/** The stage labels a proposal request may carry (the Pricing page's scope builder). */
+export const STAGE_LABELS = STAGES.map((st) => st.label);
+
+/** "patient-registration,dental-coding" (from /demo/?stages=…) -> the stages' labels; unknown slugs are dropped. */
+export function stagesFromQuery(q: string | null) {
+  return (q ?? "")
+    .split(",")
+    .map((slug) => STAGES.find((st) => st.href === `/services/${slug.trim()}/`)?.label)
+    .filter((label): label is string => Boolean(label));
 }

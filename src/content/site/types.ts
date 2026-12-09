@@ -59,7 +59,7 @@ type Heading = {
 
 /** A stylised paper document used in heroes and stories (always illustrative). */
 export type DocSpec = {
-  kind: "registration" | "insurance" | "auth" | "claim" | "transmission" | "remittance" | "denial" | "aging";
+  kind: "registration" | "insurance" | "auth" | "claim" | "encounter" | "transmission" | "remittance" | "denial" | "aging";
   title: string;
   ref: string;
   rows: [string, string][];
@@ -105,6 +105,14 @@ export type Section =
   | ({ kind: "stages"; items: (Item & { href?: string })[]; note?: string; layout?: "cycle" | "flow" } & Heading)
   | ({ kind: "contact" } & Heading)
   | ({ kind: "downloads"; items: { title: string; body: string; href: string; meta: string }[] } & Heading)
+  /** The published blog posts (Resources), filterable by audience; the cards come from the blog content. */
+  | ({ kind: "articles" } & Heading)
+  /** About: the people behind the service, from CONTACT, LEADERSHIP and CLINICAL_PARTNER in company.ts (update note 2.10). */
+  | ({ kind: "people" } & Heading)
+  /** Results strip and client results (update notes 2.8, 2.9): nothing shows until approved entries exist in home.ts. */
+  | { kind: "proof"; id?: string }
+  /** A record as the practice receives it: what it shows beside the (synthetic, labelled) document. */
+  | ({ kind: "record"; doc: DocSpec; body?: string[]; points?: string[] } & Heading)
   | ({ kind: "related"; routes: string[] } & Heading);
 
 export type Faq = { q: string; a: string };
@@ -122,4 +130,9 @@ export type SitePage = {
   sections: Section[];
   faq: Faq[];
   cta: Cta;
+  /**
+   * Written but not offered yet: the page renders at its URL for review, but is
+   * noindex and left out of the menus, links and sitemap. Delete the flag to go live.
+   */
+  draft?: boolean;
 };

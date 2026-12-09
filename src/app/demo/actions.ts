@@ -1,44 +1,19 @@
 "use server";
 
-import nodemailer from "nodemailer";
 import { getSitePage } from "@/content/site";
-import { CONTROLS, FIELDS, TRAP_NAME, check, demoTopics } from "@/lib/demoForm";
+import { CONTROLS, FIELDS, STAGE_LABELS, TRAP_NAME, check, demoTopics } from "@/lib/demoForm";
+import { createTransport, escapeHtml, oneLine, rowsHtml, rowsText, smtpConfig, type SmtpReady } from "@/lib/mail";
 import { SITE_URL } from "@/lib/site";
-
-/** Every demo request goes here unless ENQUIRY_TO overrides it. */
-const DEFAULT_TO = "hari@convergeflow.si";
 
 export type DemoResult = { ok: true } | { ok: false; error: string; fields?: Record<string, string> };
 
 const FAILED = "Sorry, we couldn't send your request just now.";
 
-const escape = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-const oneLine = (s: string) => s.replace(/\s+/g, " ").trim();
-
-/** SMTP settings from the environment, or the names of the ones missing. */
-function smtpConfig() {
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM, ENQUIRY_TO } = process.env;
-  const missing = Object.entries({ SMTP_HOST, SMTP_USER, SMTP_PASS })
-    .filter(([, v]) => !v)
-    .map(([k]) => k);
-  if (missing.length) return { missing };
-  const port = Number(SMTP_PORT || 587);
-  return {
-    transport: {
-      host: SMTP_HOST!,
-      port,
-      secure: port === 465,
-      auth: { user: SMTP_USER!, pass: SMTP_PASS! },
-      connectionTimeout: 10_000,
-      greetingTimeout: 10_000,
-      socketTimeout: 20_000,
-    },
-    from: SMTP_FROM || { name: "ConvergeFlow website", address: SMTP_USER! },
-    to: ENQUIRY_TO || DEFAULT_TO,
-  };
-}
-
-/** Checks a Request a Demo submission again and emails it to the team. */
+/**
+ * Checks a Request a Demo submission again and emails it to the team. From the
+ * Pricing page's "Request a proposal" it arrives as a proposal request, with the
+ * stages the visitor chose.
+ */
 export async function sendDemoRequest(data: FormData): Promise<DemoResult> {
   // A filled-in trap means a bot: report success so it moves on, but send nothing.
   if (String(data.get(TRAP_NAME) ?? "").trim()) return { ok: true };
@@ -59,6 +34,11 @@ export async function sendDemoRequest(data: FormData): Promise<DemoResult> {
     .getAll("topics")
     .map(String)
     .filter((t) => allowed.includes(t));
+  const proposal = data.get("intent") === "proposal";
+  const stages = data
+    .getAll("stages")
+    .map(String)
+    .filter((s) => STAGE_LABELS.includes(s));
 
   const config = smtpConfig();
   if (!config.transport) {
@@ -66,26 +46,27 @@ export async function sendDemoRequest(data: FormData): Promise<DemoResult> {
     return { ok: false, error: FAILED };
   }
 
+  const kind = proposal ? "proposal request" : "demo request";
+  const Kind = proposal ? "Proposal request" : "Demo request";
   const name = oneLine(`${values["First name"]} ${values["Last name"]}`);
   const org = oneLine(values["Practice or organization"]);
   const rows: [string, string][] = [
     ...FIELDS.map((f): [string, string] => [f.label, values[f.label] || "—"]),
+    ...(proposal ? [["Stages in scope (from Pricing)", stages.join(", ") || "None chosen"] as [string, string]] : []),
     ["Topics to cover", topics.join(", ") || "—"],
   ];
   const source = SITE_URL ? ` (${SITE_URL}/demo/)` : "";
 
   try {
-    await nodemailer.createTransport(config.transport).sendMail({
+    await createTransport(config as SmtpReady).sendMail({
       from: config.from,
       to: config.to,
       replyTo: { name, address: values["Work email"] },
-      subject: `Demo request: ${org} (${name})`,
-      text: `New demo request from the website.\n\n${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\nReply to this email to answer ${name} directly.\nSent from the Request a Demo form${source}.`,
-      html: `<p>New demo request from the website.</p>
-<table cellpadding="6" style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:14px">
-${rows.map(([k, v]) => `<tr><th align="left" valign="top" style="border-bottom:1px solid #e5e5e5">${escape(k)}</th><td style="border-bottom:1px solid #e5e5e5;white-space:pre-wrap">${escape(v)}</td></tr>`).join("\n")}
-</table>
-<p style="font-family:Arial,sans-serif;font-size:13px;color:#666">Reply to this email to answer ${escape(name)} directly. Sent from the Request a Demo form${escape(source)}.</p>`,
+      subject: `${Kind}: ${org} (${name})`,
+      text: `New ${kind} from the website.\n\n${rowsText(rows)}\n\nReply to this email to answer ${name} directly.\nSent from the Request a Demo form${source}.`,
+      html: `<p>New ${kind} from the website.</p>
+${rowsHtml(rows)}
+<p style="font-family:Arial,sans-serif;font-size:13px;color:#666">Reply to this email to answer ${escapeHtml(name)} directly. Sent from the Request a Demo form${escapeHtml(source)}.</p>`,
     });
     return { ok: true };
   } catch (err) {

@@ -111,7 +111,7 @@ function PhaseCard({ group, gi, total, start }: { group: JourneyGroup; gi: numbe
           const photo = HUB_STACK_PHOTOS[start + si];
           return (
             <span key={s.href} className={styles.photo} data-on={shown === si || undefined}>
-              <Image src={photo.src} alt="" fill quality={85} sizes="(min-width: 992px) 46vw, 92vw" style={{ objectPosition: photo.pos }} />
+              <Image src={photo.src} alt={photo.alt} fill quality={85} sizes="(min-width: 992px) 46vw, 92vw" style={{ objectPosition: photo.pos }} />
             </span>
           );
         })}

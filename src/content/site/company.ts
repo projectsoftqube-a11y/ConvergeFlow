@@ -1,8 +1,12 @@
 /**
  * How it works, technology, security and company pages.
  * Sources: RCM brochure pp. 2, 6; Dental billing brochure pp. 2, 6; V2 outlines 14–23.
- * Security statements are the brochure's stated practices; no certifications
- * or compliance badges are claimed. The OpenDental page is held (V2 plan) and
+ * Security statements: the brochure's stated practices (RCM brochure p. 6:
+ * encrypted credentials, full audit trail, role-based access to evidence,
+ * minimum-necessary PHI) plus the plain statements update note 2.7 asks for
+ * (HIPAA business associate, BAA before any data is shared, encryption in
+ * transit and at rest, data location and retention set in the agreement).
+ * Hari to confirm these before launch. No certification, SOC 2 or badge is claimed. The OpenDental page is held (V2 plan) and
  * OpenDental is covered within Technology and How It Works.
  */
 import type { SitePage } from "./types";
@@ -11,10 +15,24 @@ const DEMO = { label: "Request a Demo", href: "/demo/" };
 
 export const CONTACT = {
   name: "Hari Patel",
+  /** What Hari does for a visitor; his job title can replace this once confirmed. */
+  role: "Your contact for scope and proposals",
   email: "hari@convergeflow.si",
   phone: "+1 (512) 733-3085",
   tel: "+15127333085",
+  /** Shown with the phone number in the footer and on Contact. Hari to confirm (update note, P3). */
+  hours: "Monday to Friday, 9am to 5pm Central Time",
+  /** The business address, one line. Shown in the footer and on About once set (update note 2.10). */
+  address: null as string | null,
 };
+
+/**
+ * Leadership for About (update note 2.10). Each entry shows once it is filled in;
+ * add names, titles, a short bio and a photo path here. The founding clinical
+ * partner is listed the same way, once they have approved being named.
+ */
+export const LEADERSHIP: { name: string; title: string; bio: string; photo?: string }[] = [];
+export const CLINICAL_PARTNER: { name: string; description: string } | null = null;
 
 export const COMPANY_PAGES: SitePage[] = [
   /* -------------------------------------------------------- how it works */
@@ -25,7 +43,7 @@ export const COMPANY_PAGES: SitePage[] = [
     seo: {
       title: "How Managed RCM Works | ConvergeFlow",
       description:
-        "How ConvergeFlow works with your practice: agree scope and owners, prepare inputs, set up approved access, map payers, confirm launch criteria, then run the day-to-day work with agreed reporting.",
+        "How the work starts: agree scope and owners, set up approved access, map your payers, confirm launch criteria, then run daily queues and weekly trend reports.",
     },
     hero: {
       eyebrow: "How it works",
@@ -111,22 +129,22 @@ export const COMPANY_PAGES: SitePage[] = [
     label: "Technology",
     group: "company",
     seo: {
-      title: "RCM Technology & OpenDental Workflow | ConvergeFlow",
+      title: "AI Agents for Revenue Cycle Work | ConvergeFlow Technology",
       description:
-        "How ConvergeFlow's workflow technology supports its specialists: information moving between your practice system and payer portals, evidence recorded and results returned, starting with OpenDental.",
+        "AI agents run payer-portal checks ahead of each appointment, capture proof of every result and write it back to your practice system. Specialists own the outcome.",
     },
     hero: {
       eyebrow: "Technology",
-      title: "Technology that",
-      accent: "supports the specialists.",
-      lead: "Workflow technology moves information between your practice system and payer portals. Our specialists own the decisions and the exceptions. Results land where your staff already look, starting with OpenDental.",
+      title: "AI agents do the portal work.",
+      accent: "Our specialists own the outcome.",
+      lead: "Agents check eligibility and benefits across payer portals ahead of each appointment, capture proof of what the payer showed and write the result back to your practice system, starting with OpenDental. Our specialists review the results and own every exception.",
       actions: [DEMO, { label: "Security & data handling", href: "/technology/security/" }],
       visual: {
         kind: "document",
         doc: {
           kind: "insurance",
           title: "Verification result",
-          ref: "Returned to OpenDental",
+          ref: "Written back to your practice system",
           rows: [
             ["Source", "Payer portal"],
             ["Run", "Ahead of the visit"],
@@ -151,8 +169,43 @@ export const COMPANY_PAGES: SitePage[] = [
           { title: "Payer portals", body: "Checks and follow-up run across payer portals and approved channels." },
           { title: "Specialist review", body: "People review results and handle anything automation can't." },
           { title: "Evidence recorded", body: "Portal captures, reference numbers and timestamps stored securely." },
-          { title: "Results returned", body: "Written back where your staff already look." },
+          { title: "Results written back", body: "Written back to your practice system, with the evidence behind each result." },
         ],
+      },
+      {
+        kind: "cards",
+        eyebrow: "What the AI agents do",
+        title: "Agents for the repeatable steps,",
+        accent: "people for the judgment.",
+        intro: "Payer-portal work is high volume and the same every time, which suits automation. Exceptions, clinical questions and appeals stay with a trained person.",
+        cols: 3,
+        items: [
+          { icon: "calendar", title: "Run checks ahead of appointments", body: "Agents work through the schedule ahead of each visit, checking eligibility and benefits across payer portals." },
+          { icon: "eye", title: "Capture the proof", body: "Each result is saved with a screenshot or PDF of what the payer showed, the payer reference and the date." },
+          { icon: "link", title: "Write results back", body: "The result and a note go into your practice system, starting with OpenDental, where your staff already look." },
+        ],
+      },
+      {
+        kind: "record",
+        eyebrow: "Evidence you keep",
+        title: "What a verification record",
+        accent: "looks like.",
+        body: ["Every check leaves a record your team can open: who the payer was, what it said and when, the proof captured at the time, and the note written into your practice system."],
+        points: ["Payer reference number", "Date and time of the check", "Screenshot or PDF of the payer's response", "Note written into the practice system", "Specialist review of any exception"],
+        doc: {
+          kind: "insurance",
+          title: "Verification record",
+          ref: "Payer ref. 4471-2093",
+          rows: [
+            ["Checked", "03/12 · 2 days before visit"],
+            ["Coverage", "Active · benefits recorded"],
+            ["Proof", "Portal capture + PDF"],
+            ["Written to", "Appointment note"],
+            ["Reviewed by", "Specialist"],
+          ],
+          stamp: "Recorded",
+          note: "Note added to the appointment",
+        },
       },
       {
         kind: "split",
@@ -181,15 +234,16 @@ export const COMPANY_PAGES: SitePage[] = [
         title: "Built into your PMS,",
         accent: "starting with OpenDental.",
         body: [
-          "ConvergeFlow connects to OpenDental for secure access to appointments and insurance data, and returns results where your staff already look.",
+          "We start with OpenDental practices. Access to appointments and insurance data is approved by your practice, and results are written back where your staff already look.",
           "The supported versions, the information read and written, and how failures are handled are confirmed with you during setup. Other practice systems are confirmed during scoping.",
         ],
-        points: ["Secure access to appointments and insurance data", "Results written back where staff look", "Setup details confirmed with your practice"],
+        points: ["Secure access to appointments and insurance data", "Results written back with evidence", "Setup details confirmed with your practice"],
         link: { label: "Security & data handling", href: "/technology/security/" },
       },
     ],
     faq: [
-      { q: "Is the service fully automated?", a: "No. Automation supports staff review: workflow technology runs the repeatable steps, and specialists own decisions and exceptions." },
+      { q: "Is the service fully automated?", a: "No. AI agents run the repeatable portal steps; specialists review the results and own decisions and exceptions. Final payment always depends on payer adjudication." },
+      { q: "What do the AI agents actually do?", a: "They check eligibility and benefits across payer portals ahead of appointments, capture a screenshot or PDF of each result with the payer reference and date, and write the result back to your practice system. Read more in [AI agents in revenue cycle management](/resources/ai-agents-revenue-cycle-management/)." },
       { q: "Which practice systems do you support?", a: "We start with OpenDental. If your practice uses another system, we'll confirm what is supported during scoping." },
       { q: "What happens when a payer portal changes?", a: "Specialists resolve portal changes and MFA prompts so checks keep moving, and anything unresolved is visible in the daily queue." },
     ],
@@ -209,16 +263,17 @@ export const COMPANY_PAGES: SitePage[] = [
     seo: {
       title: "Security & Data Handling for RCM | ConvergeFlow",
       description:
-        "How ConvergeFlow handles practice information: approved access, encrypted payer credentials, role-based access to evidence, a full audit trail and minimum-necessary PHI.",
+        "HIPAA business associate: BAA signed before any data is shared, encryption in transit and at rest, role-based access, audit logs and minimum-necessary PHI.",
     },
     hero: {
       eyebrow: "Security & data handling",
       title: "How we handle",
       accent: "your practice's information.",
-      lead: "The service involves appointment, insurance and claim information, and payer portal credentials. Here is how access, credentials and evidence are handled, and how to request documentation for your review.",
+      lead: "We work as your HIPAA business associate. A Business Associate Agreement is signed before any patient data is shared; data is encrypted in transit and at rest; access is limited by role; and every action leaves an audit trail.",
       actions: [{ label: "Request documentation", href: "/contact/" }, DEMO],
       visual: { kind: "none" },
-      facts: ["Encrypted credentials", "Full audit trail", "Role-based access to evidence", "Minimum-necessary PHI"],
+      // Update note 2.7: plain statements. Hari to confirm before launch; no certification or badge is claimed.
+      facts: ["BAA before any data is shared", "Full audit trail", "Role-based access", "Minimum-necessary PHI"],
     },
     sections: [
       {
@@ -236,24 +291,26 @@ export const COMPANY_PAGES: SitePage[] = [
       },
       {
         kind: "cards",
-        eyebrow: "Access, credentials and evidence",
+        eyebrow: "How we protect it",
         title: "The practices",
         accent: "we operate.",
-        cols: 2,
+        cols: 3,
         items: [
-          { icon: "lock", title: "Encrypted credentials", body: "Payer credentials are encrypted in our vault, with role-based access." },
-          { icon: "eye", title: "Role-based access to evidence", body: "Evidence is available to the people whose role requires it." },
-          { icon: "layers", title: "Full audit trail", body: "Activity on checks, submissions and follow-up is recorded." },
-          { icon: "shield", title: "Minimum-necessary PHI", body: "We work with the information the agreed service requires." },
+          { icon: "stamp", title: "HIPAA and a BAA first", body: "We work as your HIPAA business associate and sign a Business Associate Agreement with your practice before any patient data is shared." },
+          { icon: "lock", title: "Encrypted in transit and at rest", body: "Data is encrypted when it moves and where it is stored. Payer credentials are kept in an encrypted vault." },
+          { icon: "eye", title: "Role-based access", body: "People see only the accounts and evidence their role requires, through the system and payer access your practice approves." },
+          { icon: "layers", title: "Audit logs", body: "Activity on checks, submissions and follow-up is logged, with portal captures, payer reference numbers and timestamps kept." },
+          { icon: "shield", title: "Minimum-necessary PHI", body: "We work only with the information the agreed service requires: appointments, insurance details, claims and remittances." },
+          { icon: "refresh", title: "Retention and return", body: "Evidence is kept for the term of your agreement. When the service ends, data is returned or deleted as the agreement sets out." },
         ],
       },
       {
         kind: "feature",
-        eyebrow: "Retention, agreements and documentation",
-        title: "Documentation",
-        accent: "for your reviewers.",
+        eyebrow: "Data location and documentation",
+        title: "Where your data lives,",
+        accent: "in writing.",
         body: [
-          "Retention, data return and the agreements your organization requires are confirmed before the service starts.",
+          "Patient information stays in your practice system and the payer portals. The evidence we keep is stored encrypted, and where it is stored and who may access it are stated in your agreement.",
           "If your security or compliance team needs documentation, request it through the contact page and we'll route it to the right person.",
         ],
         link: { label: "Request documentation", href: "/contact/" },
@@ -266,9 +323,12 @@ export const COMPANY_PAGES: SitePage[] = [
       },
     ],
     faq: [
-      { q: "How are payer credentials stored?", a: "Encrypted in our vault, with access limited by role." },
-      { q: "Can we see what was done on our accounts?", a: "Yes. Activity is recorded in an audit trail, and evidence such as portal captures and reference numbers is retained for your review." },
-      { q: "Do you sign the agreements our organization requires?", a: "Agreements are confirmed before the service starts. Ask through the contact page and we'll route your request." },
+      { q: "Do you sign a Business Associate Agreement?", a: "Yes. We work as your HIPAA business associate, and the Business Associate Agreement is signed before any patient data is shared." },
+      { q: "How are payer credentials stored?", a: "Encrypted in our vault, with access limited by role. How they are shared with us is agreed during access setup, before the service starts." },
+      { q: "Is data encrypted?", a: "Yes, in transit and at rest." },
+      { q: "Can we see what was done on our accounts?", a: "Yes. Activity is recorded in an audit log, and evidence such as portal captures, payer reference numbers and timestamps is retained for your review." },
+      { q: "Do you hold SOC 2 or another certification?", a: "We don't claim a SOC 2 report or any certification badge. Ask for the security documentation your reviewers need and we'll provide what applies to your agreement." },
+      { q: "What happens to our data if we leave?", a: "It is returned or deleted as your agreement sets out, and the record of the work already sits in your own practice system." },
     ],
     cta: {
       title: "Bring your security questions",
@@ -284,9 +344,9 @@ export const COMPANY_PAGES: SitePage[] = [
     label: "Why ConvergeFlow",
     group: "company",
     seo: {
-      title: "Why ConvergeFlow for Managed RCM | ConvergeFlow",
+      title: "Why ConvergeFlow | Specialists Who Own the Work",
       description:
-        "Why practices choose ConvergeFlow: specialists who own the work, dental-specific detail, evidence for every step, clear accountability and reporting you can act on.",
+        "Specialists who own the work, dental-specific coding detail, evidence for every step and a named owner on every handoff. See how the team works.",
     },
     hero: {
       eyebrow: "Why ConvergeFlow",
@@ -305,7 +365,7 @@ export const COMPANY_PAGES: SitePage[] = [
         kind: "cards",
         eyebrow: "What's different",
         title: "Six reasons",
-        accent: "practices hand it over.",
+        accent: "to hand the work over.",
         cols: 3,
         items: [
           { icon: "users", title: "Fully managed service", body: "Our specialists own the work, not just a dashboard." },
@@ -339,6 +399,27 @@ export const COMPANY_PAGES: SitePage[] = [
       { q: "How is this different from billing software?", a: "Software gives you a dashboard; ConvergeFlow's team does the agreed work, with technology supporting them and evidence recorded for every step." },
       { q: "Do we lose visibility when we hand the work over?", a: "No. Every handoff has an owner and a documented status, and you receive daily queues and weekly reviews." },
       { q: "Can you promise better results?", a: "We set targets from your baseline and agreed scope. No reimbursement outcome is guaranteed, because payment depends on payer adjudication." },
+      // Update note 2.13: onboarding, who does the work, access, proof, exit.
+      {
+        q: "Who actually does the work?",
+        a: "Our specialists. AI agents run the repeatable payer-portal steps; verification, coding, payment and A/R specialists review the results and own every exception, with a named owner on each handoff.",
+      },
+      {
+        q: "How long does onboarding take?",
+        a: "It depends on the stages in scope, your systems and the number of payers to map. We agree a written plan with responsibilities on both sides before we start, rather than promise a fixed duration.",
+      },
+      {
+        q: "What access to our systems do you need?",
+        a: "Only the access your practice approves: your practice system, starting with OpenDental, and the payer portals in scope. Payer credentials are encrypted in our vault, with role-based access.",
+      },
+      {
+        q: "What do we keep as proof of the work?",
+        a: "Payer reference numbers, dates, portal captures and submission proof for each step, with results written back to your practice system, so the record stays with you.",
+      },
+      {
+        q: "What if we want to stop?",
+        a: "Notice, data return and retention are set out in your written agreement before the service starts. Because results are written into your own practice system, the record of the work stays with you.",
+      },
     ],
     cta: {
       title: "Let the team own the work.",
@@ -356,7 +437,7 @@ export const COMPANY_PAGES: SitePage[] = [
     seo: {
       title: "About ConvergeFlow | Managed Revenue Cycle Services",
       description:
-        "ConvergeFlow provides managed revenue cycle services for dental and medical practices, combining workflow technology with specialists who own verification, claims, payments and follow-up.",
+        "Who runs ConvergeFlow's managed revenue cycle service, how the specialist team owns the work, and how to reach us.",
     },
     hero: {
       eyebrow: "About ConvergeFlow",
@@ -382,6 +463,15 @@ export const COMPANY_PAGES: SitePage[] = [
         ],
         photo: { src: "/assets/photos/v2/about-band.jpg", alt: "Dental practice front desk preparing the day before opening", caption: "Before the visit" },
       },
+      // The operator story (update notes 2.10 and P3). Leadership names, titles, the
+      // founding clinical partner and the business address wait for Hari's input.
+      {
+        kind: "statement",
+        id: "story",
+        text: "Built and run by people",
+        accent: "who operate practices and businesses.",
+        sub: "We know what an unpaid claim costs a practice, and what it takes to chase one. So AI agents do the repeatable portal work, specialists own the outcome, and every step leaves evidence your team can see.",
+      },
       {
         kind: "cards",
         eyebrow: "Who performs the work",
@@ -389,7 +479,7 @@ export const COMPANY_PAGES: SitePage[] = [
         accent: "every stage.",
         cols: 3,
         items: [
-          { icon: "shield", title: "Verification specialists", body: "Benefits checks, portal changes, MFA and exceptions resolved." },
+          { icon: "shield", title: "Verification specialists", body: "Registration review and benefits checks before the visit; portal changes, MFA and exceptions resolved." },
           { icon: "tooth", title: "Coding and claim specialists", body: "Documentation reviewed, codes matched to the record, claims scrubbed and sent." },
           { icon: "coins", title: "Payment and A/R specialists", body: "Posting, denials and balances followed to resolution." },
         ],
@@ -406,7 +496,15 @@ export const COMPANY_PAGES: SitePage[] = [
           { title: "Reports reviewed", body: "Daily queues and weekly trends on agreed measures." },
         ],
       },
-      { kind: "related", eyebrow: "Practices we support", title: "Who we", accent: "help.", routes: ["/industries/dental/", "/industries/dso/", "/industries/medical/"] },
+      {
+        kind: "people",
+        id: "people",
+        eyebrow: "Who you'll work with",
+        title: "Named people,",
+        accent: "not a ticket queue.",
+        intro: "You start with one person, and every handoff after that has a named owner, confirmed at launch.",
+      },
+      { kind: "related", eyebrow: "Practices we support", title: "Who we", accent: "help.", routes: ["/industries/dental/", "/industries/medical/", "/industries/dso/"] },
     ],
     faq: [
       { q: "Which practices do you work with?", a: "Dental practices, DSOs and group practices, and medical practices, with scope confirmed for each." },
@@ -428,17 +526,39 @@ export const COMPANY_PAGES: SitePage[] = [
     seo: {
       title: "Managed RCM Pricing & Proposals | ConvergeFlow",
       description:
-        "ConvergeFlow pricing is based on your agreed scope. Learn what shapes a proposal, what it should include and what to confirm before you start.",
+        "Two pricing models: dedicated staffing billed hourly, or a percentage of collections. See what shapes a proposal and how to request one.",
     },
     hero: {
       eyebrow: "Pricing",
       title: "Pricing built around",
       accent: "your scope.",
-      lead: "We don't publish fixed prices. A proposal depends on the work your practice wants our team to own; here is what we'll ask about, and what a proposal should cover.",
+      lead: "Fees follow one of two models, dedicated staffing billed hourly or a percentage of collections, and the figures are set in a written proposal for the work your practice wants our team to own.",
       actions: [],
       visual: { kind: "none" },
     },
     sections: [
+      // Update note 2.12: the two commercial models, in words, without figures.
+      {
+        kind: "cards",
+        id: "models",
+        eyebrow: "How fees work",
+        title: "Two ways",
+        accent: "to work with us.",
+        intro: "Your proposal uses one of two commercial models. The figures depend on your scope, so they are set out in writing before any work starts.",
+        cols: 2,
+        items: [
+          {
+            icon: "users",
+            title: "Dedicated staffing, billed hourly",
+            body: "Specialists assigned to your practice for the agreed stages, billed by the hour. Suits practices that want a set team and predictable capacity.",
+          },
+          {
+            icon: "coins",
+            title: "A percentage of collections",
+            body: "A fee calculated as a percentage of what is collected on the work in scope. Suits practices that want fees tied to what is collected.",
+          },
+        ],
+      },
       {
         kind: "steps",
         eyebrow: "How to request a proposal",
@@ -482,15 +602,18 @@ export const COMPANY_PAGES: SitePage[] = [
       },
     ],
     faq: [
-      { q: "Is there a free trial or assessment?", a: "None is promised here. If you'd like to discuss a starting arrangement, raise it in the scope conversation and confirm any terms in writing." },
-      { q: "Do you charge per claim or per provider?", a: "We don't publish a pricing model. Your proposal explains how fees are calculated for the scope you choose." },
+      {
+        q: "Is there a free assessment?",
+        a: "Yes. A [free revenue cycle assessment](/assessment/) reviews how your revenue cycle works today and gives you a written summary of what to fix first. Any starting arrangement after that is confirmed in writing.",
+      },
+      { q: "Do you charge per claim or per provider?", a: "No. Fees follow one of two models: dedicated staffing billed hourly, or a percentage of collections. Your proposal states which applies and how it is calculated for your scope." },
       { q: "Can we start with one stage and add more later?", a: "Yes. Scope is agreed per practice and can be extended once the first stages are running." },
     ],
     cta: {
       title: "Get a proposal",
       accent: "for your scope.",
       body: "Tell us which stages you want help with and we'll prepare a proposal around them.",
-      actions: [{ label: "Request a proposal", href: "/demo/" }, { label: "Contact the team", href: "/contact/" }],
+      actions: [{ label: "Request a demo and proposal", href: "/demo/" }, { label: "Contact the team", href: "/contact/" }],
     },
   },
 
@@ -500,8 +623,8 @@ export const COMPANY_PAGES: SitePage[] = [
     label: "Contact",
     group: "company",
     seo: {
-      title: "Contact ConvergeFlow | Talk to the Team",
-      description: "Contact ConvergeFlow about managed revenue cycle services for your dental or medical practice. Email or call Hari Patel, or request a demo.",
+      title: "Contact ConvergeFlow | Talk to the RCM Team",
+      description: "Talk to the ConvergeFlow team about managed revenue cycle work for your practice. Email or call Hari Patel, or request a demo of how we'd work.",
     },
     hero: {
       eyebrow: "Contact",
@@ -520,8 +643,30 @@ export const COMPANY_PAGES: SitePage[] = [
         cols: 3,
         items: [
           { icon: "building", title: "Practices and groups", body: "Questions about managed RCM, scope and proposals: contact Hari." },
-          { icon: "users", title: "Existing clients", body: "Use your client login and the escalation contacts agreed at launch." },
+          { icon: "users", title: "Existing clients", body: "Use the escalation contacts agreed at launch, or write to Hari directly." },
           { icon: "user", title: "Patients", body: "For bills or appointments, please contact your dental or medical practice directly." },
+        ],
+      },
+      {
+        kind: "chips",
+        eyebrow: "Before you write",
+        title: "What to",
+        accent: "include.",
+        chips: [
+          "Your name, role and practice or organization",
+          "Practice type and number of locations",
+          "Your practice management system",
+          "The stages you'd like help with",
+          "Where claims stall today",
+        ],
+      },
+      {
+        kind: "feature",
+        eyebrow: "Data safety",
+        title: "Keep patient and account data",
+        accent: "out of email.",
+        body: [
+          "Please don't send patient information, account numbers or payer portal credentials by email or phone. If access is needed, we'll agree a secure way to share it during setup.",
         ],
       },
     ],
@@ -540,8 +685,8 @@ export const COMPANY_PAGES: SitePage[] = [
     label: "Request a Demo",
     group: "company",
     seo: {
-      title: "Request a Demo | ConvergeFlow",
-      description: "Request a ConvergeFlow demo: see how verification, coding, claims, posting and follow-up would work for your practice, and which parts our team would own.",
+      title: "Request a Managed RCM Demo | ConvergeFlow",
+      description: "Request a conversation about your practice workflow: the stages our specialists would own, how you'd see each handoff, and what a proposal covers.",
     },
     hero: {
       eyebrow: "Request a demo",
@@ -589,24 +734,107 @@ export const COMPANY_PAGES: SitePage[] = [
     },
   },
 
+  /* ---------------------------------------------------------- assessment */
+  // Update notes 2.1 and 2.2. The scope follows the stages the site describes;
+  // no turnaround is promised: the date for the summary is agreed on the call.
+  {
+    route: "/assessment/",
+    label: "Free assessment",
+    group: "company",
+    seo: {
+      title: "Free Revenue Cycle Assessment for Practices | ConvergeFlow",
+      description: "A free review of your practice's revenue cycle: where claims, denials and payments stall, and what to fix first. For dental and medical practices.",
+    },
+    hero: {
+      eyebrow: "Free revenue cycle assessment",
+      title: "See where claims",
+      accent: "and payments stall.",
+      lead: "A free review of how your practice verifies coverage, prepares claims, works denials and follows up balances, with a written summary of what to fix first. For dental and medical practices, and groups with several locations.",
+      actions: [],
+      visual: { kind: "form" },
+    },
+    sections: [
+      {
+        kind: "cards",
+        eyebrow: "What we review",
+        title: "Your revenue cycle,",
+        accent: "stage by stage.",
+        cols: 3,
+        items: [
+          { icon: "shield", title: "Verification and registration", body: "How coverage and patient details are checked before the visit, and where gaps reach the claim." },
+          { icon: "fileCheck", title: "Authorizations", body: "Which services need approval, and how requests are tracked to a decision." },
+          { icon: "clipboard", title: "Coding and claim preparation", body: "Whether codes, documentation and attachments match before claims go out." },
+          { icon: "alert", title: "Denials", body: "Your most common denial reasons, and the step upstream that causes them." },
+          { icon: "coins", title: "Payment posting", body: "How remittances are posted, matched to deposits and checked for underpayment." },
+          { icon: "chart", title: "A/R and reporting", body: "How aging balances are worked, and the measures you can see today." },
+        ],
+      },
+      {
+        kind: "steps",
+        eyebrow: "How it works",
+        title: "A short form,",
+        accent: "then a written summary.",
+        items: [
+          { title: "Tell us about your practice", body: "Practice type, specialty, locations and the system you use." },
+          { title: "Scoping call", body: "We agree what to review and which reports would help, and set a date for your summary." },
+          { title: "Review", body: "Our specialists look at the areas you chose, using the reports you share." },
+          { title: "Written summary", body: "Where claims and payments stall, what to fix first, and which work our team could own." },
+        ],
+      },
+      {
+        kind: "statement",
+        text: "The assessment is free.",
+        accent: "What you do with it is up to you.",
+        sub: "We'll show you what we found and what we'd change. Whether you work with us afterwards is your decision.",
+      },
+    ],
+    faq: [
+      { q: "What does the assessment cost?", a: "Nothing. It is a free review of how your revenue cycle works today." },
+      {
+        q: "What do we need to share?",
+        a: "Start with the short form. On the scoping call we agree which reports would help, such as an aging report or a denial summary, and a secure way to share them. Please don't send patient information through the form or by email.",
+      },
+      { q: "How long does it take?", a: "It depends on the areas you want reviewed and the reports available. We agree a date for your written summary on the scoping call." },
+      { q: "Is this the same as a demo?", a: "No. A [demo](/demo/) shows how ConvergeFlow works. The assessment looks at how your revenue cycle works today. You can ask for both." },
+      { q: "Is it for medical practices and groups too?", a: "Yes. The assessment is for dental and medical practices, and for DSOs and groups with several locations." },
+    ],
+    cta: {
+      title: "Prefer to see the service first?",
+      accent: "Request a demo.",
+      body: "We'll walk through how our team would handle your practice's revenue cycle, stage by stage.",
+      actions: [DEMO, { label: "Contact the team", href: "/contact/" }],
+    },
+  },
+
   /* ----------------------------------------------------------- resources */
   {
     route: "/resources/",
     label: "Resources",
     group: "company",
     seo: {
-      title: "RCM Brochures & Resources | ConvergeFlow",
-      description: "Download the ConvergeFlow RCM and dental billing brochures, and explore guides to each stage of the managed revenue cycle.",
+      title: "RCM Guides, Articles & Brochures | ConvergeFlow",
+      description: "Guides to dental and medical billing: insurance verification, claim denials, prior authorization, payment posting and choosing an RCM partner. Plus our brochures.",
     },
     hero: {
       eyebrow: "Resources",
       title: "Resources for",
       accent: "your practice team.",
-      lead: "Download the ConvergeFlow brochures, or explore the pages behind each stage of the revenue cycle.",
-      actions: [{ label: "Download brochures", href: "#downloads" }, DEMO],
+      lead: "Practical articles on verification, claims, denials and payments, the ConvergeFlow brochures, and the pages behind each stage of the revenue cycle.",
+      actions: [
+        { label: "Read the articles", href: "#articles" },
+        { label: "Download brochures", href: "#downloads" },
+      ],
       visual: { kind: "none" },
     },
     sections: [
+      {
+        kind: "articles",
+        id: "articles",
+        eyebrow: "Articles",
+        title: "Practical guides",
+        accent: "for practice teams.",
+        intro: "Plain answers to the billing questions dental and medical practices ask most, from the team that works the revenue cycle every day.",
+      },
       {
         kind: "downloads",
         id: "downloads",

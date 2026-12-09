@@ -1393,27 +1393,6 @@ a.chapter:focus-visible {
   margin-top: clamp(2rem, 1rem + 3vw, 3.5rem);
 }
 
-/* the band of light running behind the panels */
-.band {
-  position: absolute;
-  top: 3.5rem;
-  left: 4%;
-  right: 4%;
-  height: 4px;
-  border-radius: 4px;
-  background: linear-gradient(90deg, var(--teal-500), var(--mint), #4f8fe6, var(--mint), var(--teal-500));
-  background-size: 200% 100%;
-  box-shadow: 0 0 24px rgba(143, 240, 226, 0.55);
-  transform-origin: 0 50%;
-  animation: bandFlow 6s linear infinite;
-}
-
-@keyframes bandFlow {
-  to {
-    background-position: -200% 0;
-  }
-}
-
 .pipeList {
   position: relative;
   display: grid;
@@ -1568,23 +1547,8 @@ a.chapter:focus-visible {
   transition-delay: 120ms;
 }
 
-@media (max-width: 899.98px) {
-  .band {
-    top: 4%;
-    bottom: 4%;
-    left: 2.6rem;
-    right: auto;
-    width: 4px;
-    height: auto;
-    background: linear-gradient(180deg, var(--teal-500), var(--mint), #4f8fe6, var(--mint), var(--teal-500));
-    background-size: 100% 200%;
-    transform-origin: 50% 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .ringRunner,
-  .band {
+  .ringRunner {
     animation: none;
   }
 
@@ -1971,4 +1935,41 @@ a.chapter:focus-visible {
 .chipSection,
 .feature {
   position: relative;
+}
+
+/* ===================================== a record beside its document (Technology) */
+.recordPoints {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.recordPoints li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.recordPoints span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--stroke-glow);
+  border-radius: 50%;
+  background: rgba(17, 185, 168, 0.14);
+  color: var(--mint);
+}
+
+.recordPoints svg {
+  width: 14px;
+  height: 14px;
+}
+
+.recordDoc {
+  width: min(100%, 30rem);
+  justify-self: center;
 }

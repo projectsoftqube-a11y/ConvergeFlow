@@ -22,13 +22,55 @@
   justify-content: center;
 }
 
+/* ---------- Which comparison: a dashboard alone, or an offshore vendor ---------- */
+.switch {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.375rem;
+  width: fit-content;
+  max-width: 100%;
+  margin: clamp(2rem, 1.25rem + 2.5vw, 3rem) auto 0;
+  padding: 0.3125rem;
+  border: 1px solid var(--stroke-2);
+  border-radius: 24px;
+  background: rgba(9, 18, 17, 0.8);
+}
+
+.switchBtn {
+  min-height: 40px;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-2);
+  transition: background 300ms var(--ease-out), color 300ms var(--ease-out);
+}
+
+.switchBtn:hover {
+  color: var(--mint);
+}
+
+.switchBtn[aria-pressed="true"] {
+  background: linear-gradient(140deg, var(--mint), var(--teal-500));
+  color: #03100e;
+}
+
+.switchBtn:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+
 /* ---------- Split comparison ---------- */
 .compare {
   --split: 50%;
   position: relative;
   display: grid;
   max-width: 68rem;
-  margin: clamp(2.5rem, 1.5rem + 3vw, 4rem) auto 0;
+  margin: 1.25rem auto 0;
   overflow: hidden;
   border: 1px solid var(--stroke-2);
   border-radius: 32px;

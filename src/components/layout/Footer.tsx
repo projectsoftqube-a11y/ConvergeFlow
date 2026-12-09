@@ -7,7 +7,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { useMotion } from "@/components/motion/useMotion";
 import { gsap } from "@/lib/gsap";
-import { AUDIENCE_LINKS, COMPANY_LINKS, DELIVERY_LINKS, DEMO_LINK, SERVICE_LINKS, liveHref, type NavLink } from "@/content/navigation";
+import { AUDIENCE_LINKS, COMPANY_LINKS, DELIVERY_LINKS, DEMO_LINK, RESOURCE_LINKS, SERVICE_LINKS, liveHref, type NavLink } from "@/content/navigation";
 import { CONTACT } from "@/content/site/company";
 import type { Cta } from "@/content/site/types";
 import { Icon } from "@/components/site/Icon";
@@ -15,7 +15,7 @@ import { TitleText } from "@/components/site/Title";
 import { CopyrightYear } from "./CopyrightYear";
 import styles from "./Footer.module.css";
 
-const SOFTQUBES = { lead: "Design & Developed by", name: "Softqubes Technologies LLC", href: "https://softqubes.com/" };
+const SOFTQUBES = { lead: "Designed and developed by", name: "Softqubes Technologies LLC", href: "https://softqubes.com/" };
 
 /** What happens after a demo request (from the FAQ: discuss workflow and scope, then a proposal). */
 const NEXT = [
@@ -123,6 +123,10 @@ export function Footer({ cta }: { cta?: Cta }) {
                       <Icon name="phone" />
                       {CONTACT.phone}
                     </a>
+                    <span>
+                      <Icon name="clock" />
+                      {CONTACT.hours}
+                    </span>
                   </p>
                   <p className={styles.nextHead}>What happens next</p>
                   <ol className={styles.next}>
@@ -150,25 +154,29 @@ export function Footer({ cta }: { cta?: Cta }) {
                 <p className={styles.intro}>
                   Your revenue cycle, <span className="accent-text">fully managed.</span>
                 </p>
-                {!cta && (
-                  <>
-                    <p className={styles.contact}>
-                      <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
-                      <a href={`tel:${CONTACT.tel}`}>{CONTACT.phone}</a>
-                    </p>
-                    <ButtonLink href={DEMO_LINK.href}>{DEMO_LINK.label}</ButtonLink>
-                  </>
-                )}
+                {/* The same contact block on every page (update note): named contact, email, US phone, hours, address */}
+                <address className={styles.contact}>
+                  <b>
+                    {CONTACT.name} <span>· {CONTACT.role}</span>
+                  </b>
+                  <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+                  <a href={`tel:${CONTACT.tel}`}>{CONTACT.phone}</a>
+                  <span>{CONTACT.hours}</span>
+                  {CONTACT.address && <span>{CONTACT.address}</span>}
+                </address>
+                {!cta && <ButtonLink href={DEMO_LINK.href}>{DEMO_LINK.label}</ButtonLink>}
               </div>
               <div className={styles.columns} data-cols>
                 <div data-col>
                   <Column title="Services" links={SERVICE_LINKS} />
                 </div>
-                <div data-col>
+                {/* two short lists share a column, so the footer stays four columns wide */}
+                <div className={styles.stack} data-col>
                   <Column title="Who we help" links={AUDIENCE_LINKS} />
+                  <Column title="How it works" links={DELIVERY_LINKS} />
                 </div>
                 <div data-col>
-                  <Column title="How it works" links={DELIVERY_LINKS} />
+                  <Column title="Resources" links={RESOURCE_LINKS} />
                 </div>
                 <div data-col>
                   <Column title="Company" links={COMPANY_LINKS} />
@@ -182,7 +190,7 @@ export function Footer({ cta }: { cta?: Cta }) {
               </p>
               <p className={styles.credit}>
                 {SOFTQUBES.lead}{" "}
-                <a href={SOFTQUBES.href} target="_blank" rel="noopener">
+                <a href={SOFTQUBES.href} target="_blank" rel="nofollow noopener">
                   {SOFTQUBES.name}
                   <span className="visually-hidden"> (opens in a new tab)</span>
                 </a>

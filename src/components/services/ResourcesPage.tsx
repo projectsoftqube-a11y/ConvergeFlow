@@ -18,8 +18,13 @@ import { FloodLayer } from "@/components/fx/FloodLayer";
 import { setFloodOrigin } from "@/components/fx/flood";
 import { Icon } from "@/components/site/Icon";
 import { SectionHead } from "@/components/site/Title";
+import { PostCard } from "@/components/blog/PostCard";
+import type { ArticleCard } from "@/components/blog/cards";
 import { pad } from "./stageMeta";
 import styles from "./ResourcesPage.module.css";
+
+/** The article filters, in the order they appear. */
+const POST_FILTERS = ["Dental", "Medical", "DSOs & groups", "Choosing a partner"];
 
 type Of<K extends Section["kind"]> = Extract<Section, { kind: K }>;
 type Download = Of<"downloads">["items"][number];
@@ -225,7 +230,7 @@ function ResourcesHero({ page }: { page: SitePage }) {
         <h1 id="page-title" className={styles.heroTitle} data-intro>
           <span className={styles.line} data-line>
             {hero.title}
-          </span>
+          </span>{" "}
           {hero.accent && (
             <span className={`${styles.line} ${styles.lineAccent}`} data-line>
               {hero.accent}
@@ -250,7 +255,7 @@ function ResourcesHero({ page }: { page: SitePage }) {
         <div className={styles.fan} data-fan>
           {DECK.map((p, i) => (
             <span key={p.src} className={styles.card} data-card data-a={i - (n - 1) / 2} data-cover={p.k === 0 || undefined} style={vars({ "--a": i - (n - 1) / 2 })}>
-              <Image src={p.src} alt="" fill quality={85} sizes="(min-width: 1100px) 12rem, 7rem" priority={p.k < 2} />
+              <Image src={p.src} alt={`${p.side < 0 ? "Revenue Cycle Management" : "Dental Coding & Billing"} brochure, page ${p.k + 1}: ${p.title}`} fill quality={85} sizes="(min-width: 1100px) 12rem, 7rem" priority={p.k < 2} />
             </span>
           ))}
         </div>
@@ -801,9 +806,62 @@ function Guides({ s }: { s: Of<"related"> }) {
               </h3>
               <p className={styles.guideBody}>{p.seo.description}</p>
               <span className={styles.guideGo} aria-hidden="true">
-                Read the guide
+                Read about this stage
                 <Arrow />
               </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/* -------------------------------------------------------------- articles */
+
+/** The published articles as cards, filtered by audience (a post for dental and medical shows under both). */
+function Articles({ s, items }: { s: Of<"articles">; items: ArticleCard[] }) {
+  const ref = useRef<HTMLElement>(null);
+  const cats = ["All", ...POST_FILTERS.filter((c) => items.some((it) => it.categories.includes(c)))];
+  const [cat, setCat] = useState("All");
+  const shown = items.filter((it) => cat === "All" || it.categories.includes(cat));
+
+  useMotion(ref, ({ motion }) => {
+    if (!motion) return;
+    const root = ref.current!;
+    gsap.from(root.querySelectorAll("[data-card]"), {
+      opacity: 0,
+      y: 60,
+      rotateX: 12,
+      filter: "blur(8px)",
+      duration: 1.2,
+      stagger: 0.08,
+      ease: "expo.out",
+      clearProps: "opacity,transform,filter",
+      scrollTrigger: { trigger: root.querySelector("[data-grid]"), start: "top 85%", once: true },
+    });
+  });
+
+  if (!items.length) return null;
+  return (
+    <section ref={ref} id={s.id} className={`section ${styles.guides}`}>
+      <Aurora green={0.5} className={styles.guidesAurora} />
+      <div className="container">
+        <div className={styles.guidesHead}>
+          <SectionHead eyebrow={s.eyebrow} title={s.title} accent={s.accent} intro={s.intro} />
+          <div className={styles.filters} role="group" aria-label="Filter articles by audience">
+            {cats.map((c) => (
+              <button key={c} type="button" className={styles.filter} aria-pressed={cat === c} onClick={() => setCat(c)}>
+                {c}
+                <span>{c === "All" ? items.length : items.filter((it) => it.categories.includes(c)).length}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <ul className={styles.guideGrid} data-grid key={cat}>
+          {shown.map((it, k) => (
+            <li key={it.href}>
+              <PostCard item={it} k={k} />
             </li>
           ))}
         </ul>
@@ -815,15 +873,17 @@ function Guides({ s }: { s: Of<"related"> }) {
 /* ------------------------------------------------------------------ page */
 
 /**
- * Resources, laid out as a library: the fanned-pages hero; the RCM brochure
- * unfolding as a zig-zag and the dental brochure turning as a book as you
- * scroll; then the guide pages, filterable by area.
+ * Resources, laid out as a library: the fanned-pages hero; the articles,
+ * filterable by audience; the RCM brochure unfolding as a zig-zag and the
+ * dental brochure turning as a book as you scroll; then the guide pages,
+ * filterable by area. The article cards are built on the server and passed in.
  */
-export function ResourcesPage({ page }: { page: SitePage }) {
+export function ResourcesPage({ page, articles = [] }: { page: SitePage; articles?: ArticleCard[] }) {
   return (
     <>
       <ResourcesHero page={page} />
       {page.sections.map((sec, k) => {
+        if (sec.kind === "articles") return <Articles key={k} s={sec} items={articles} />;
         if (sec.kind === "downloads") return <Brochures key={k} s={sec} />;
         if (sec.kind === "related") return <Guides key={k} s={sec} />;
         return null;

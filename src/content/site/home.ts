@@ -4,21 +4,71 @@
 import type { Cta, Faq } from "./types";
 
 export const HOME_META = {
-  title: "Managed Revenue Cycle Management for Dental & Medical Practices | ConvergeFlow",
+  title: "Managed RCM for Dental & Medical Practices | ConvergeFlow",
   description:
-    "ConvergeFlow's specialists manage the revenue cycle for dental and medical practices: benefits verified before care, claims prepared and followed to a decision, payments posted and balances closed.",
+    "ConvergeFlow's specialists run your revenue cycle: benefits verified before care, claims followed to a decision, payments posted and balances closed.",
 };
 
 export const HOME_HERO = {
   eyebrow: "Managed revenue cycle services",
   title: "Your revenue cycle,",
   accent: "fully managed.",
-  lead: "From verified coverage before the visit to a reconciled account after it. ConvergeFlow's specialists handle verification, coding, claims, payments and follow-up for dental and medical practices.",
+  lead: "AI agents do the portal work. Our specialists own the outcome. ConvergeFlow handles verification, coding, claims, payments and follow-up for dental and medical practices, from verified coverage before the visit to a reconciled account after it.",
+  // Update note 2.1: the free assessment leads; the demo stays as the second action.
   actions: [
+    { label: "Get a free revenue cycle assessment", href: "/assessment/" },
     { label: "Request a Demo", href: "/demo/" },
-    { label: "Explore services", href: "/services/" },
   ],
 };
+
+/** Each audience's path from the first screen, dental and medical side by side (update note, P3). */
+export const HOME_PATHS: { label: string; href: string; icon: "tooth" | "steth" | "building" }[] = [
+  { label: "Dental practices", href: "/industries/dental/", icon: "tooth" },
+  { label: "Medical practices", href: "/industries/medical/", icon: "steth" },
+  { label: "DSOs & groups", href: "/industries/dso/", icon: "building" },
+];
+
+/**
+ * The trust bar under the hero: confirmed facts only (update note, P3). The
+ * security line is the RCM brochure's own (p. 6); no client count or
+ * certification is shown until one is confirmed.
+ */
+export const HOME_TRUST: { icon: "users" | "link" | "lock" | "fileCheck"; text: string }[] = [
+  { icon: "users", text: "Specialist-led managed service" },
+  { icon: "link", text: "Built into your PMS, starting with OpenDental" },
+  { icon: "lock", text: "Encrypted credentials and a full audit trail" },
+  { icon: "fileCheck", text: "Evidence kept for every check" },
+];
+
+/** Who we help, on the home page: dental and medical with equal weight, then groups and DSOs. */
+export const HOME_AUDIENCES = {
+  eyebrow: "Who we help",
+  title: "Dental, medical",
+  accent: "and every location.",
+  intro: "The same accountable team for dental practices, medical practices and the groups that run several of them.",
+  items: [
+    { href: "/industries/dental/", icon: "tooth" as const, tag: "CDT", title: "Dental practices", body: "Benefits verified before treatment, CDT codes matched to the chart and balances resolved with a named owner.", go: "Dental billing" },
+    { href: "/industries/medical/", icon: "steth" as const, tag: "CPT · ICD-10 · HCPCS", title: "Medical practices", body: "Coverage verified before the visit, CPT, ICD-10 and HCPCS coding, charge entry, claims and A/R follow-up.", go: "Medical billing" },
+    { href: "/industries/dso/", icon: "building" as const, tag: "Every location", title: "Multi-location groups & DSOs", body: "One team, one report, every location: responsibilities, escalation and reporting agreed location by location.", go: "Groups and DSOs" },
+  ],
+};
+
+/** The operator story, as a short band linking to About (update note, P3). */
+export const HOME_OPERATOR = {
+  eyebrow: "About ConvergeFlow",
+  text: "Built and run by people",
+  accent: "who operate practices and businesses.",
+  body: "We know what an unpaid claim costs a practice. So AI agents do the repeatable portal work, specialists own the outcome, and every step leaves evidence your team can see.",
+  link: { label: "About ConvergeFlow", href: "/about/" },
+};
+
+/**
+ * Results strip (update note 2.8) and client results (2.9). Both render nothing
+ * until they hold approved entries: every number needs a recorded source, and
+ * every case study or quote needs the client's approval, before it goes here.
+ */
+export const RESULTS: { value: string; label: string; source: string }[] = [];
+export const CASE_STUDIES: { client: string; practice: string; quote: string; person: string; role: string; outcomes: string[]; approved: boolean }[] = [];
 
 export const HOME_FAQ: Faq[] = [
   { q: "Is ConvergeFlow software or a service?", a: "A fully managed service. Our specialists own the agreed work, not just a dashboard, with workflow technology supporting them." },
@@ -43,8 +93,6 @@ export const HOME_CTA: Cta = {
 /* V4 homepage additions (dark "glow" design). Sources: RCM brochure, */
 /* Dental billing brochure. No figures beyond the brochure's own.     */
 /* ------------------------------------------------------------------ */
-
-export const HOME_HERO_POINTS = ["Benefits verified before care", "Claims followed to a decision", "Balances resolved with an owner"];
 
 /** Illustrative status chips for the ticker rows (no figures). */
 export const HOME_TICKER: { label: string; status: string; tone: "ok" | "work" }[][] = [
@@ -88,7 +136,7 @@ export const HOME_FACTS: { title: string; accent: string; intro: string; cells: 
   intro: "The cycle ends only when the account has a documented financial resolution.",
   cells: [
     { value: "8", label: "Managed stages", detail: "From registration to A/R and reporting.", viz: "ring" },
-    { value: "1", label: "Accountable team", detail: "Owning every stage in your agreed scope.", viz: "core" },
+    { value: "One", label: "Accountable team", detail: "Owning every stage in your agreed scope.", viz: "core" },
     { value: "Daily", label: "Queue reviews", detail: "Incomplete records, holds, rejections, unposted receipts.", viz: "clock" },
     { value: "Weekly", label: "Trend reviews", detail: "Denial causes, aging, underpayments, attachment delays.", viz: "week" },
   ],
@@ -152,11 +200,11 @@ export const HOME_STATUS = {
 export const HOME_WHY: { title: string; accent: string; intro: string; items: { art: "orbit" | "window" | "tooth" | "chain" | "stack" | "bars"; title: string; body: string }[] } = {
   title: "Why practices choose",
   accent: "ConvergeFlow",
-  intro: "Dental claims fail for dental reasons. Our team works the whole cycle so those gaps get caught before the payer finds them.",
+  intro: "Dental and medical claims each fail for their own reasons. Our team works the whole cycle so those gaps get caught before the payer finds them.",
   items: [
-    { art: "orbit", title: "Fully managed service", body: "Our specialists own the work, not just a dashboard." },
+    { art: "orbit", title: "Fully managed service", body: "AI agents do the portal work; our specialists own the outcome." },
     { art: "window", title: "Built into your PMS", body: "Starting with OpenDental, results land where staff already look." },
-    { art: "tooth", title: "Dental-specific expertise", body: "CDT codes, tooth and surface detail, narratives and attachments." },
+    { art: "tooth", title: "Dental and medical coding", body: "CDT with tooth and surface detail; CPT, ICD-10 and HCPCS for medical claims." },
     { art: "chain", title: "Clear accountability", body: "Every handoff has a named owner and a documented status." },
     { art: "stack", title: "Evidence for every step", body: "Payer references, dates and submission proof retained." },
     { art: "bars", title: "Reporting you can act on", body: "Daily queues and weekly trends, on measures we agree together." },

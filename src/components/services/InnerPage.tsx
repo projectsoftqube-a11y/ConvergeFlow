@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { useMotion } from "@/components/motion/useMotion";
@@ -17,6 +17,7 @@ import { Icon } from "@/components/site/Icon";
 import { PaperDoc } from "@/components/site/Paper";
 import { SiteSection } from "@/components/site/Sections";
 import { SectionHead } from "@/components/site/Title";
+import { ClientResults, ResultsStrip } from "@/components/home/Proof";
 import { WhoDoesWhat } from "./ServicesHub";
 import { FloodCards, LightSteps } from "./StagePage";
 import { AnatomyShowcase, BalanceShowcase, CadenceShowcase, StageStatement } from "./StageFeatures";
@@ -34,9 +35,9 @@ const flood = {
 const vars = (v: Record<string, string | number>) => v as CSSProperties;
 
 /** Photo shown beside the technology page's illustrative document. */
-const TECH_PHOTO = { src: "/assets/photos/v2/technology.jpg", alt: "" };
+const TECH_PHOTO = { src: "/assets/photos/v2/technology.jpg", alt: "Specialist at a desk with two large monitors showing work queues and reports" };
 /** Photo in the security page's window, behind its facts. */
-const SECURITY_PHOTO = { src: "/assets/photos/v2/security.jpg", alt: "" };
+const SECURITY_PHOTO = { src: "/assets/photos/v2/security.jpg", alt: "Specialist working on a laptop at a desk beside a locked filing cabinet" };
 /** Icons for the security page's facts, in order. */
 const FACT_ICONS: IconName[] = ["lock", "layers", "eye", "shield"];
 
@@ -159,7 +160,7 @@ export function HeroCopy({ page, center = false, actions = true }: { page: SiteP
       <h1 id="page-title" className={styles.heroTitle} data-center={center || undefined} data-intro>
         <span className={styles.line} data-line>
           {hero.title}
-        </span>
+        </span>{" "}
         {hero.accent && (
           <span className={`${styles.line} ${styles.lineAccent}`} data-line>
             {hero.accent}
@@ -207,7 +208,7 @@ function AudienceHero({ page, group }: { page: SitePage; group: NavGroup }) {
 
       {photo && (
         <div className={styles.aPhoto} data-intro data-photo aria-hidden="true">
-          <Image src={photo.src} alt="" fill priority quality={85} sizes="(min-width: 1100px) 50vw, 100vw" />
+          <Image src={photo.src} alt={photo.alt} fill priority quality={85} sizes="(min-width: 1100px) 50vw, 100vw" />
           <span className={styles.aShade} />
           {photo.caption && <span className={styles.aTag}>{photo.caption}</span>}
         </div>
@@ -257,9 +258,9 @@ function AudienceHero({ page, group }: { page: SitePage; group: NavGroup }) {
 /** The photo in the window: the page's own, or the one that sits behind its document or facts. */
 function windowPhoto(page: SitePage) {
   const v = page.hero.visual;
-  if (v.kind === "photo") return v.photo.src;
-  if (v.kind === "document") return TECH_PHOTO.src;
-  return SECURITY_PHOTO.src;
+  if (v.kind === "photo") return v.photo;
+  if (v.kind === "document") return TECH_PHOTO;
+  return SECURITY_PHOTO;
 }
 
 /** The card floating in front of the window: the photo's note, the illustrative document, or the security facts. */
@@ -328,7 +329,7 @@ function TechBoard({ page }: { page: SitePage }) {
           {nodes.map(([k, val], i) => (
             <li key={k} className={styles.flowNode} data-proof>
               <span className={styles.flowIcon} aria-hidden="true">
-                {i === 1 ? <Image src={TECH_PHOTO.src} alt="" fill quality={75} sizes="56px" /> : <Icon name={FLOW_ICONS[i]} />}
+                {i === 1 ? <Image src={TECH_PHOTO.src} alt={TECH_PHOTO.alt} fill quality={75} sizes="56px" /> : <Icon name={FLOW_ICONS[i]} />}
               </span>
               <span className={styles.flowText}>
                 <span className={styles.flowKey}>{k}</span>
@@ -353,10 +354,11 @@ function TechBoard({ page }: { page: SitePage }) {
  * floating in front at a different depth. The window leans toward the pointer;
  * the chapter number stands large behind it.
  */
-function DeliveryHero({ page, group }: { page: SitePage; group: NavGroup }) {
+function DeliveryHero({ page, group }: { page: SitePage; group: NavGroup | null }) {
   const ref = useRef<HTMLElement>(null);
   useHeroIntro(ref);
-  const links = group.columns.flatMap((c) => c.links);
+  // a service page outside the menus' families (credentialing, payer contracts) has no chapters
+  const links = group ? group.columns.flatMap((c) => c.links) : [];
   const at = Math.max(
     0,
     links.findIndex((l) => l.href === page.route),
@@ -393,7 +395,7 @@ function DeliveryHero({ page, group }: { page: SitePage; group: NavGroup }) {
         </span>
         <span className={styles.dGrid} />
         <span className={styles.dScan} />
-        <span className={styles.dBigNum}>{pad(at + 1)}</span>
+        {group && <span className={styles.dBigNum}>{pad(at + 1)}</span>}
       </div>
 
       <div className={`container ${styles.dLayout}`}>
@@ -410,38 +412,40 @@ function DeliveryHero({ page, group }: { page: SitePage; group: NavGroup }) {
             </ul>
           )}
 
-          <nav className={styles.chapters} aria-label={group.label}>
-            {links.map((l, k) => {
-              const here = l.href === page.route;
-              const inner = (
-                <>
-                  <span className={styles.chapterTop}>
-                    <span className={styles.chapterNum}>{pad(k + 1)}</span>
-                    {here ? (
-                      <span className={styles.chapterHere}>You&rsquo;re here</span>
-                    ) : (
-                      <span className={styles.chapterGo} aria-hidden="true">
-                        <Arrow />
-                      </span>
-                    )}
+          {group && (
+            <nav className={styles.chapters} aria-label={group.label}>
+              {links.map((l, k) => {
+                const here = l.href === page.route;
+                const inner = (
+                  <>
+                    <span className={styles.chapterTop}>
+                      <span className={styles.chapterNum}>{pad(k + 1)}</span>
+                      {here ? (
+                        <span className={styles.chapterHere}>You&rsquo;re here</span>
+                      ) : (
+                        <span className={styles.chapterGo} aria-hidden="true">
+                          <Arrow />
+                        </span>
+                      )}
+                    </span>
+                    <span className={styles.chapterLabel}>{l.label}</span>
+                    <span className={styles.chapterBar} aria-hidden="true">
+                      <i />
+                    </span>
+                  </>
+                );
+                return here ? (
+                  <span key={l.href} className={styles.chapter} aria-current="page" data-intro data-tab>
+                    {inner}
                   </span>
-                  <span className={styles.chapterLabel}>{l.label}</span>
-                  <span className={styles.chapterBar} aria-hidden="true">
-                    <i />
-                  </span>
-                </>
-              );
-              return here ? (
-                <span key={l.href} className={styles.chapter} aria-current="page" data-intro data-tab>
-                  {inner}
-                </span>
-              ) : (
-                <SmartLink key={l.href} href={l.href} className={styles.chapter} data-done={k < at || undefined} data-intro data-tab>
-                  {inner}
-                </SmartLink>
-              );
-            })}
-          </nav>
+                ) : (
+                  <SmartLink key={l.href} href={l.href} className={styles.chapter} data-done={k < at || undefined} data-intro data-tab>
+                    {inner}
+                  </SmartLink>
+                );
+              })}
+            </nav>
+          )}
         </div>
 
         <div className={styles.dStage} data-intro data-photo>
@@ -459,11 +463,17 @@ function DeliveryHero({ page, group }: { page: SitePage; group: NavGroup }) {
                       <i />
                     </span>
                     <span className={styles.winLabel}>
-                      {group.label} · <b>{pad(at + 1)}</b> / {pad(links.length)}
+                      {group ? (
+                        <>
+                          {group.label} · <b>{pad(at + 1)}</b> / {pad(links.length)}
+                        </>
+                      ) : (
+                        page.label
+                      )}
                     </span>
                   </div>
                   <div className={styles.winBody}>
-                    <Image src={windowPhoto(page)} alt="" fill priority quality={85} sizes="(min-width: 1100px) 46vw, 100vw" />
+                    <Image src={windowPhoto(page).src} alt={windowPhoto(page).alt} fill priority quality={85} sizes="(min-width: 1100px) 46vw, 100vw" />
                     <span className={styles.wShade} />
                   </div>
                 </div>
@@ -585,9 +595,8 @@ function StageCycle({ s }: { s: Of<"stages"> }) {
 }
 
 /**
- * The medical service scope as a pipeline: one panel per stage, its tasks
- * listed with ticks, joined by a band of light that flows from the first to
- * the last. Panels turn light on hover.
+ * The medical service scope as a row of panels, one per stage, its tasks
+ * listed with ticks. Panels turn light on hover.
  */
 function ScopeFlow({ s }: { s: Of<"stages"> }) {
   const ref = useRef<HTMLElement>(null);
@@ -595,8 +604,7 @@ function ScopeFlow({ s }: { s: Of<"stages"> }) {
     if (!motion) return;
     const root = ref.current!;
     const tl = gsap.timeline({ scrollTrigger: { trigger: root.querySelector("[data-pipe]"), start: "top 78%", once: true }, defaults: { ease: "expo.out" } });
-    tl.from(root.querySelector("[data-band]"), { scaleX: 0, duration: 1.6, ease: "power2.inOut", clearProps: "transform" })
-      .from(root.querySelectorAll("[data-panel]"), { opacity: 0, y: 60, duration: 1.2, stagger: 0.15, clearProps: "opacity,transform" }, 0.2)
+    tl.from(root.querySelectorAll("[data-panel]"), { opacity: 0, y: 60, duration: 1.2, stagger: 0.15, clearProps: "opacity,transform" }, 0)
       .from(root.querySelectorAll("[data-task]"), { opacity: 0, x: -12, duration: 0.6, stagger: 0.04, clearProps: "opacity,transform" }, 0.7);
   });
 
@@ -605,7 +613,6 @@ function ScopeFlow({ s }: { s: Of<"stages"> }) {
       <div className="container">
         <SectionHead eyebrow={s.eyebrow} title={s.title} accent={s.accent} intro={s.intro} />
         <div className={styles.pipe} data-pipe>
-          <span className={styles.band} data-band aria-hidden="true" />
           <ol className={styles.pipeList}>
             {s.items.map((it, k) => {
               const href = it.href ? liveHref(it.href) : null;
@@ -760,6 +767,47 @@ function FeatureBlock({ s }: { s: Of<"feature"> }) {
   );
 }
 
+/**
+ * A record as the practice receives it (update note: "show the evidence"): what
+ * it carries on the left, the document on the right. The document is labelled
+ * as illustrative, synthetic data until a real, de-identified record replaces it.
+ */
+function RecordShowcase({ s }: { s: Of<"record"> }) {
+  return (
+    <section id={s.id} className={`section ${styles.feature}`}>
+      <div className={`container ${styles.featureLayout}`}>
+        <div className={styles.featureCopy}>
+          <SectionHead eyebrow={s.eyebrow} title={s.title} accent={s.accent} />
+          {s.body && (
+            <div className={styles.featureBody} data-anim="fade">
+              {s.body.map((p, k) => (
+                <p key={k}>
+                  <Rich text={p} />
+                </p>
+              ))}
+            </div>
+          )}
+          {s.points && (
+            <ul className={styles.recordPoints} data-anim="stagger">
+              {s.points.map((p) => (
+                <li key={p}>
+                  <span aria-hidden="true">
+                    <Icon name="check" />
+                  </span>
+                  {p}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <div className={styles.recordDoc} data-anim="fade">
+          <PaperDoc doc={s.doc} stampDelay={0.5} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* ------------------------------------------------------------------ page */
 
 /**
@@ -793,7 +841,7 @@ export function InnerPage({ page }: { page: SitePage }) {
 
   return (
     <div ref={ref}>
-      {group?.label === "Who We Help" ? <AudienceHero page={page} group={group} /> : group ? <DeliveryHero page={page} group={group} /> : null}
+      {group?.label === "Who We Help" ? <AudienceHero page={page} group={group} /> : <DeliveryHero page={page} group={group} />}
       {page.sections.map((s, k) => {
         switch (s.kind) {
           case "cards":
@@ -832,6 +880,15 @@ export function InnerPage({ page }: { page: SitePage }) {
             return <ChipGrid key={k} s={s} />;
           case "feature":
             return <FeatureBlock key={k} s={s} />;
+          case "record":
+            return <RecordShowcase key={k} s={s} />;
+          case "proof":
+            return (
+              <Fragment key={k}>
+                <ResultsStrip />
+                <ClientResults />
+              </Fragment>
+            );
           default:
             return <SiteSection key={k} s={s} />;
         }

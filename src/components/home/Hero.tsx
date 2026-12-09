@@ -7,7 +7,7 @@ import { useMotion } from "@/components/motion/useMotion";
 import { getLenis } from "@/components/motion/SmoothScroll";
 import { gsap } from "@/lib/gsap";
 import { onSiteReady } from "@/lib/siteReady";
-import { HOME_HERO, HOME_HERO_POINTS } from "@/content/site/home";
+import { HOME_HERO, HOME_PATHS } from "@/content/site/home";
 import { Icon } from "@/components/site/Icon";
 import { Aurora } from "@/components/fx/Aurora";
 import styles from "./Hero.module.css";
@@ -101,7 +101,7 @@ export function Hero() {
         <h1 id="home-title" className={styles.title} data-intro>
           <span className={styles.line} data-line>
             {HOME_HERO.title}
-          </span>
+          </span>{" "}
           <span className={`${styles.line} ${styles.lineAccent}`} data-line>
             {HOME_HERO.accent}
           </span>
@@ -119,22 +119,24 @@ export function Hero() {
           ))}
         </div>
 
-        <ul className={styles.points} data-intro data-rise>
-          {HOME_HERO_POINTS.map((p) => (
-            <li key={p}>
-              <span className={styles.pointIcon}>
-                <Icon name="check" />
+        {/* Each audience's path from the first screen: dental and medical side by side */}
+        <nav className={styles.points} aria-label="Who we help" data-intro data-rise>
+          <span className={styles.pathsLabel}>For</span>
+          {HOME_PATHS.map((p) => (
+            <SmartLink key={p.href} href={p.href} className={styles.path}>
+              <span className={styles.pointIcon} aria-hidden="true">
+                <Icon name={p.icon} />
               </span>
-              {p}
-            </li>
+              {p.label}
+            </SmartLink>
           ))}
-        </ul>
+        </nav>
       </div>
 
       <div className={`container ${styles.bar}`} data-intro data-rail>
         <p className={styles.metaLeft}>
           <span className={styles.liveDot} aria-hidden="true" />
-          Starting with OpenDental
+          For US dental and medical practices
         </p>
         <button type="button" className={styles.metaRight} onClick={scrollPastHero}>
           Scroll <span>to explore</span>

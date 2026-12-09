@@ -870,3 +870,128 @@
 .tiles {
   position: relative;
 }
+
+/* ===================================================== who you'll work with */
+.people {
+  position: relative;
+}
+
+.peopleGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.875rem;
+}
+
+@media (min-width: 900px) {
+  .peopleGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.person {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem;
+  padding: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  border: 1px solid var(--stroke-2);
+  border-radius: 24px;
+  background: linear-gradient(160deg, rgba(17, 185, 168, 0.1), rgba(255, 255, 255, 0.015));
+}
+
+.personFace {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  overflow: hidden;
+  border: 1px solid var(--stroke-glow);
+  border-radius: 50%;
+  background: linear-gradient(150deg, rgba(17, 185, 168, 0.4), rgba(17, 185, 168, 0.08));
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 600;
+  color: var(--white);
+}
+
+.personFace svg {
+  width: 28px;
+  height: 28px;
+  color: var(--mint);
+}
+
+.personFace img {
+  object-fit: cover;
+}
+
+.personText {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.personName {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--white);
+}
+
+.personTitle {
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--mint);
+}
+
+.personBio {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.personLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: 0.25rem;
+}
+
+.personLinks a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 36px;
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--text);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.personLinks a:hover {
+  color: var(--mint);
+}
+
+.personLinks svg {
+  width: 16px;
+  height: 16px;
+  color: var(--mint);
+}
+
+.peopleNote {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  font-size: 0.9375rem;
+  color: var(--text-2);
+}
+
+.peopleNote svg {
+  width: 16px;
+  height: 16px;
+  color: var(--mint);
+}

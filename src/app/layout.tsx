@@ -5,7 +5,7 @@ import { Preloader } from "@/components/layout/Preloader";
 import { BackToTop } from "@/components/layout/BackToTop";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { HOME_META } from "@/content/site/home";
-import { ROBOTS, SITE_URL } from "@/lib/site";
+import { GOOGLE_VERIFICATION, ROBOTS, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -37,8 +37,9 @@ export const metadata: Metadata = {
   title: { default: HOME_META.title, template: "%s | ConvergeFlow" },
   description: HOME_META.description,
   applicationName: "ConvergeFlow",
-  // Draft content: noindex/nofollow until the release is approved (see src/lib/site.ts).
+  // Indexable (see src/lib/site.ts).
   robots: ROBOTS,
+  ...(GOOGLE_VERIFICATION ? { verification: { google: GOOGLE_VERIFICATION } } : {}),
 };
 
 /**

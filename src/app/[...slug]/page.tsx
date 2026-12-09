@@ -12,7 +12,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/[...slug]">): Promise<Metadata> {
   const { slug } = await params;
   const page = getSitePage(routeFromSlug(slug));
-  return page ? metadataFor(page.seo, page.route) : {};
+  return page ? metadataFor(page.seo, page.route, { index: !page.draft }) : {};
 }
 
 /*
