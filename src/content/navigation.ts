@@ -1,7 +1,7 @@
 /**
  * Site navigation (V2): Services, Who We Help, How It Works, Resources,
  * with Request a Demo and Client Login as separate actions. Only built routes
- * are linked; the conditional OpenDental page is held until approved.
+ * are linked; the conditional Open Dental page is held until approved.
  */
 import { BUILT_ROUTES } from "./site";
 import { POST_MENU, PUBLISHED_POST_ROUTES as POST_ORDER } from "./blog/routes";
@@ -47,13 +47,29 @@ export function liveHref(href: string): string | null {
 
 const live = (links: NavLink[]) => links.filter((l) => isLive(l.href));
 
+/** The long-form billing-service pages, in the Services menu. */
+const BILLING_SERVICES: NavLink[] = [
+  { label: "Dental billing services", href: "/dental-billing-services/", note: "Dental billing, fully managed, from verification to a closed account." },
+  { label: "Medical billing services", href: "/medical-billing-services/", note: "CPT, ICD-10 and HCPCS coding through to reconciled payments." },
+  { label: "Open Dental billing", href: "/open-dental-billing-services/", note: "Results written back into Open Dental." },
+  { label: "Dental insurance verification", href: "/dental-insurance-verification-services/", note: "Full benefit breakdowns before every visit." },
+];
+
+/** The free tools and the glossary, in the Resources menu. */
+const TOOL_LINKS: NavLink[] = [
+  { label: "Glossary", href: "/glossary/", note: "40 revenue cycle terms in plain English." },
+  { label: "Days in A/R calculator", href: "/tools/days-in-ar-calculator/", note: "How long your practice takes to get paid." },
+  { label: "Billing cost calculator", href: "/tools/billing-cost-calculator/", note: "In-house staff vs an outsourced fee." },
+  { label: "Verification checklist", href: "/tools/verification-checklist/", note: "Printable, ten items, with evidence to keep." },
+];
+
 export const MAIN_NAV: NavGroup[] = [
   {
     label: "Services",
     href: "/services/",
     intro: {
       title: "Managed RCM, from coverage to account closure.",
-      body: "Eight stages, one accountable team. Choose the stages in your agreed scope.",
+      body: "Eight stages, one accountable team, for dental and medical practices. Choose the stages in your agreed scope.",
       overview: "All services",
     },
     // each stage, followed by any page that shares it (medical coding beside dental coding),
@@ -68,7 +84,8 @@ export const MAIN_NAV: NavGroup[] = [
           ),
         ),
       })),
-      { label: "Practice setup", links: live(SETUP_SERVICES.map((s) => ({ label: s.label, href: s.href, note: s.body }))) },
+      // the billing-service pages (action plan P1-P3, P7), then practice setup once those services go live
+      { label: "Billing services", links: live([...BILLING_SERVICES, ...SETUP_SERVICES.map((s) => ({ label: s.label, href: s.href, note: s.body }))]) },
     ].filter((c) => c.links.length > 0),
   },
   {
@@ -95,7 +112,7 @@ export const MAIN_NAV: NavGroup[] = [
         links: live([
           { label: "Service delivery", href: "/how-it-works/", note: "Onboarding, day-to-day work, exceptions and reporting." },
           { label: "Technology", href: "/technology/", note: "AI agents do the portal work; specialists own the outcome." },
-          { label: "OpenDental", href: "/technology/opendental/", note: "Supported connection, data and setup." },
+          { label: "Open Dental", href: "/open-dental-billing-services/", note: "Billing work written back where your staff already look." },
           { label: "Security & data handling", href: "/technology/security/", note: "Access, credentials, evidence and documentation." },
         ]),
       },
@@ -105,7 +122,10 @@ export const MAIN_NAV: NavGroup[] = [
     label: "Resources",
     href: "/resources/",
     intro: { title: "Guides for practice teams.", body: "Practical articles on verification, claims, denials and payments, plus our brochures.", overview: "All resources" },
-    columns: POST_MENU.map((c) => ({ label: c.label, links: live(c.links) })).filter((c) => c.links.length > 0),
+    columns: [
+      ...POST_MENU.map((c) => ({ label: c.label, links: live(c.links) })),
+      { label: "Tools", links: live(TOOL_LINKS) },
+    ].filter((c) => c.links.length > 0),
   },
 ];
 
@@ -122,6 +142,8 @@ export const ASSESSMENT_LINK: NavLink = { label: "Free assessment", href: "/asse
 
 export const SERVICE_LINKS: NavLink[] = live([
   { label: "All services", href: "/services/" },
+  { label: "Dental billing services", href: "/dental-billing-services/" },
+  { label: "Medical billing services", href: "/medical-billing-services/" },
   ...withVariants(
     JOURNEY.flatMap((g) => g.stages.map((s) => ({ label: s.label, href: s.href }))),
     (v) => ({ label: v.label, href: v.href }),
@@ -138,9 +160,17 @@ export const RESOURCE_LINKS: NavLink[] = live([
   { label: "All articles", href: "/resources/#articles" },
   ...POST_MENU.flatMap((c) => c.links)
     .sort((a, b) => POST_ORDER.indexOf(a.href) - POST_ORDER.indexOf(b.href))
-    .slice(0, 5)
+    .slice(0, 4)
     .map(({ label, href }) => ({ label, href })),
+  { label: "Glossary", href: "/glossary/" },
+  { label: "Days in A/R calculator", href: "/tools/days-in-ar-calculator/" },
   { label: "Brochures", href: "/resources/#downloads" },
+]);
+
+/** Legal pages, shown in the footer once approved (they are drafts until then). */
+export const LEGAL_LINKS: NavLink[] = live([
+  { label: "Privacy policy", href: "/privacy-policy/" },
+  { label: "Terms of use", href: "/terms/" },
 ]);
 
 /** The menu group whose menu lists this route: Who We Help or How It Works (they share a hero with a switcher). */

@@ -113,7 +113,9 @@ export type Section =
   | { kind: "proof"; id?: string }
   /** A record as the practice receives it: what it shows beside the (synthetic, labelled) document. */
   | ({ kind: "record"; doc: DocSpec; body?: string[]; points?: string[] } & Heading)
-  | ({ kind: "related"; routes: string[] } & Heading);
+  | ({ kind: "related"; routes: string[] } & Heading)
+  /** Long-form detail in Markdown (the blog's subset), laid out as an article column. */
+  | ({ kind: "longform"; markdown: string } & Heading);
 
 export type Faq = { q: string; a: string };
 

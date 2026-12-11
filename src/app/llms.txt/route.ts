@@ -1,4 +1,6 @@
 import { PUBLISHED_POSTS, postRoute } from "@/content/blog";
+import { LIVE_GUIDES, type GuidePage } from "@/content/guides";
+import { GLOSSARY, glossaryRoute } from "@/content/glossary";
 import { CONTACT } from "@/content/site/company";
 import { ROBOTS, SITE_URL } from "@/lib/site";
 
@@ -12,12 +14,22 @@ export function GET() {
   }
 
   const articles = PUBLISHED_POSTS.map((p) => `- [${p.title}](${SITE_URL}${postRoute(p.slug)}): ${p.seo.description}`).join("\n");
+  const guideLine = (g: GuidePage) => `- [${g.label}](${SITE_URL}${g.route}): ${g.seo.description}`;
+  const billing = LIVE_GUIDES.filter((g) => g.kind === "service" && !g.parent).map(guideLine).join("\n");
+  const specialties = LIVE_GUIDES.filter((g) => g.kind === "service" && g.parent).map(guideLine).join("\n");
+  const glossary = GLOSSARY.map((t) => `- [${t.term}](${SITE_URL}${glossaryRoute(t.slug)}): ${t.short}`).join("\n");
 
   const body = `# ConvergeFlow
 
-> ConvergeFlow is a managed revenue cycle management (RCM) service for dental and medical practices in the US. AI agents do the payer-portal work; a specialist team owns verification, coding, claims, payments and follow-up, starting with OpenDental practices. Final payment always depends on payer adjudication; no reimbursement outcome is guaranteed.
+> ConvergeFlow is a managed revenue cycle management (RCM) service for dental and medical practices in the US. AI agents do the payer-portal work; a specialist team owns verification, coding, claims, payments and follow-up, starting with Open Dental practices. Final payment always depends on payer adjudication; no reimbursement outcome is guaranteed.
 
-## Services
+## Billing services
+${billing}
+
+## Specialty billing
+${specialties}
+
+## Services by stage (practices choose the stages in scope)
 - [Patient registration and demographic review](${SITE_URL}/services/patient-registration/): Legal name, date of birth, subscriber details and member ID verified before the visit, with duplicate records caught before they reach a claim.
 - [Insurance eligibility and benefits verification](${SITE_URL}/services/eligibility-verification/): Coverage, deductibles, maximums, frequencies and waiting periods checked before the visit, with the payer reference, date and source recorded.
 - [Prior authorization and predetermination](${SITE_URL}/services/prior-authorization/): Authorization requirements checked, requests tracked to a decision, and reference numbers and valid dates recorded against the planned service.
@@ -33,8 +45,44 @@ export function GET() {
 - [Medical practices](${SITE_URL}/industries/medical/): Medical billing, fully managed: coverage verified before the visit, CPT, ICD-10 and HCPCS coding, charge entry, claims, payments and A/R follow-up.
 - [DSOs and group practices](${SITE_URL}/industries/dso/): One team, one report, every location, with location and central responsibilities, escalation and reporting agreed up front.
 
+## How we work
+- Scope, owners, escalation contacts and reporting are agreed before work starts.
+- AI agents check eligibility and benefits across payer portals ahead of appointments, capture a screenshot or PDF of what the payer showed with the payer reference and date, and write the result back to the practice system.
+- Specialists review results and own every exception: portal changes, MFA prompts, unclear records and appeals.
+- Daily queue reviews and weekly trend reviews. Every handoff has a named owner and a documented status, and evidence (portal captures, payer references, timestamps, submission proof) is kept for every step.
+
+## Systems
+- Automated checks and write-back start with Open Dental. See [Open Dental billing services](${SITE_URL}/open-dental-billing-services/).
+- In other practice management and EHR systems, specialists work through the user access the practice approves. Other systems are confirmed during scoping.
+
+## Security and data handling
+- ConvergeFlow works as the practice's HIPAA business associate and signs a Business Associate Agreement before any patient data is shared.
+- Data is encrypted in transit and at rest. Payer credentials are kept in an encrypted vault with role-based access, and access is recorded in audit logs.
+- Only the minimum necessary protected health information is used, and data is returned or deleted at the end of the agreement.
+- Details: [Security and data handling](${SITE_URL}/technology/security/).
+
+## Pricing
+- Two models: dedicated staffing billed hourly, or a percentage of collections. The model, scope and price are set in a written proposal; no prices are published. See [Pricing models](${SITE_URL}/pricing/).
+
+## What ConvergeFlow does not do
+- Provider credentialing or payer enrollment.
+- Payer contract negotiation.
+- Patient collections agency work.
+- Hospital or inpatient billing.
+- Software-only subscriptions: ConvergeFlow is a managed service, with specialists accountable for the work.
+- Guarantees: final payment always depends on payer adjudication, and no reimbursement outcome is promised.
+
+## Free tools
+- [Days in A/R calculator](${SITE_URL}/tools/days-in-ar-calculator/): Days in accounts receivable from your own A/R balance and charges.
+- [Billing cost calculator](${SITE_URL}/tools/billing-cost-calculator/): The yearly cost of in-house billing staff compared with an outsourced billing fee, from your own figures.
+- [Dental insurance verification checklist](${SITE_URL}/tools/verification-checklist/): What to verify before every appointment, as a printable checklist.
+
 ## Articles
 ${articles}
+
+## Glossary
+- [Revenue cycle glossary](${SITE_URL}/glossary/): Plain-language definitions of dental and medical billing terms.
+${glossary}
 
 ## Company
 - [Free revenue cycle assessment](${SITE_URL}/assessment/)

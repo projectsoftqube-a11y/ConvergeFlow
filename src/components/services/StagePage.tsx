@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { Photo } from "@/components/ui/Photo";
 import { useRef, type CSSProperties } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { SmartLink } from "@/components/ui/SmartLink";
@@ -19,7 +19,8 @@ import { Icon } from "@/components/site/Icon";
 import { PaperDoc } from "@/components/site/Paper";
 import { SiteSection } from "@/components/site/Sections";
 import { SectionHead } from "@/components/site/Title";
-import { ResultsStrip } from "@/components/home/Proof";
+import { ClientResults, ResultsStrip } from "@/components/home/Proof";
+import { LongformSection } from "@/components/content/Longform";
 import { WhoDoesWhat } from "./ServicesHub";
 import { AnatomyShowcase, BalanceShowcase, CadenceShowcase, StageStatement } from "./StageFeatures";
 import { STAGE_ICONS, pad } from "./stageMeta";
@@ -158,7 +159,7 @@ function StageHero({ page, i }: { page: SitePage; i: number }) {
             <span className={styles.halo} aria-hidden="true" />
             <div className={styles.photoCard} data-intro data-photo aria-hidden="true">
               <span className={styles.photoImg} data-photo-img>
-                <Image src={photo.src} alt={photo.alt} fill priority quality={85} sizes="(min-width: 1100px) 34vw, 90vw" style={{ objectPosition: photo.pos }} />
+                <Photo src={photo.src} alt={photo.alt} fill priority quality={85} sizes="(min-width: 1100px) 34vw, 90vw" style={{ objectPosition: photo.pos }} />
               </span>
               <span className={styles.photoShade} />
               <span className={styles.photoTag}>
@@ -479,10 +480,13 @@ export function StagePage({ page }: { page: SitePage }) {
         if (s.kind === "anatomy") return <AnatomyShowcase key={k} s={s} />;
         if (s.kind === "balance") return <BalanceShowcase key={k} s={s} />;
         if (s.kind === "cadence") return <CadenceShowcase key={k} s={s} />;
+        if (s.kind === "longform") return <LongformSection key={k} s={s} />;
         return <SiteSection key={k} s={s} />;
       })}
       {/* Results strip (update note 2.8): renders nothing until approved, sourced figures exist */}
       <ResultsStrip />
+      {/* Testimonials and case studies (action plan U2): nothing shows until approved entries exist */}
+      <ClientResults />
       <StageLinks i={i} />
     </div>
   );

@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MotionScope } from "@/components/motion/MotionScope";
 import { JsonLd } from "@/components/content/JsonLd";
-import { plain } from "@/components/content/Rich";
-import type { Faq, SitePage as Page } from "@/content/site/types";
+import type { SitePage as Page } from "@/content/site/types";
 import { ROBOTS, SITE_URL, canonicalFor } from "@/lib/site";
+import { OG_IMAGE, ORG_ID, WEBSITE_ID, breadcrumbNode, faqSchema, orgRef, serviceNode, webPageNode } from "@/lib/schema";
 import { Footer } from "@/components/layout/Footer";
 import { ServicesHub } from "@/components/services/ServicesHub";
 import { StagePage } from "@/components/services/StagePage";
@@ -21,28 +21,43 @@ import { getSitePage } from "@/content/site";
 import { articleCards } from "@/components/blog/cards";
 import { SiteFaq } from "./SiteFaq";
 
-/** Draft 1200×630 social share image; design may replace it with a vector-logo version (CF-022). */
-const OG_IMAGE = { url: "/og/convergeflow-1200x630.png", width: 1200, height: 630, alt: "ConvergeFlow — managed revenue cycle for dental and medical practices" };
+/** Articles add their type and dates; a page held for review passes `index: false`. */
+type MetaOptions = { article?: { publishedTime: string | null; modifiedTime?: string | null }; index?: boolean };
 
-/** Articles add their type and date; a page held for review passes `index: false`. */
-type MetaOptions = { article?: { publishedTime: string | null }; index?: boolean };
-
+/**
+ * Page metadata: absolute title, description, robots, the canonical URL with
+ * self-referencing hreflang (en-US and x-default: the site's audience is the
+ * United States, action plan G1), OpenGraph with en_US locale (G2) and the
+ * share image.
+ */
 export function metadataFor(seo: { title: string; description: string }, route: string, opts: MetaOptions = {}): Metadata {
   const canonical = canonicalFor(route);
   const og = opts.article
-    ? { type: "article" as const, ...(opts.article.publishedTime ? { publishedTime: opts.article.publishedTime } : {}) }
+    ? {
+        type: "article" as const,
+        ...(opts.article.publishedTime ? { publishedTime: opts.article.publishedTime } : {}),
+        ...(opts.article.modifiedTime ? { modifiedTime: opts.article.modifiedTime } : {}),
+      }
     : { type: "website" as const };
   return {
     title: { absolute: seo.title },
     description: seo.description,
     robots: opts.index === false ? { index: false, follow: false } : ROBOTS,
-    alternates: canonical ? { canonical } : undefined,
-    openGraph: { title: seo.title, description: seo.description, ...og, images: [OG_IMAGE], ...(canonical ? { url: canonical } : {}) },
+    alternates: canonical ? { canonical, languages: { "en-US": canonical, "x-default": canonical } } : undefined,
+    openGraph: {
+      title: seo.title,
+      description: seo.description,
+      siteName: "ConvergeFlow",
+      locale: "en_US",
+      ...og,
+      images: [OG_IMAGE],
+      ...(canonical ? { url: canonical } : {}),
+    },
     twitter: { card: "summary_large_image", title: seo.title, description: seo.description, images: [OG_IMAGE.url] },
   };
 }
 
-export { OG_IMAGE };
+export { OG_IMAGE, ORG_ID, WEBSITE_ID, faqSchema, orgRef };
 
 /** The Company pages, each with its own design. */
 const COMPANY_PAGES: Record<string, (props: { page: Page }) => React.JSX.Element> = {
@@ -55,72 +70,48 @@ const COMPANY_PAGES: Record<string, (props: { page: Page }) => React.JSX.Element
   "/resources/": ResourcesPage,
 };
 
-export const faqSchema = (items: Faq[]) => ({
-  "@type": "FAQPage",
-  mainEntity: items.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: plain(f.a) } })),
-});
-
-export const ORG_ID = `${SITE_URL}/#organization`;
-export const WEBSITE_ID = `${SITE_URL}/#website`;
-
-/** Short Organization node; the full Organization (logo, contact) lives on the homepage under the same @id. */
-export const orgRef = () => ({ "@type": "Organization", "@id": ORG_ID, name: "ConvergeFlow", url: `${SITE_URL}/` });
-
 /** Home > … > this page, with an item only for ancestors that are built routes. */
-function breadcrumbFor(page: Page) {
-  const items: { name: string; url: string }[] = [{ name: "Home", url: `${SITE_URL}/` }];
+function trailFor(page: Page): [string, string][] {
+  const trail: [string, string][] = [];
   const segs = page.route.split("/").filter(Boolean);
   let acc = "";
   segs.forEach((seg, i) => {
     acc += `/${seg}`;
     const route = `${acc}/`;
-    if (i === segs.length - 1) items.push({ name: page.label, url: `${SITE_URL}${page.route}` });
+    if (i === segs.length - 1) trail.push([page.label, page.route]);
     else {
       const parent = getSitePage(route);
-      if (parent) items.push({ name: parent.label, url: `${SITE_URL}${route}` });
+      if (parent) trail.push([parent.label, route]);
     }
   });
-  return {
-    "@type": "BreadcrumbList",
-    "@id": `${SITE_URL}${page.route}#breadcrumb`,
-    itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, item: it.url })),
-  };
+  return trail;
 }
+
+/** What each industry page sells, as a Service (action plan S2). */
+const AUDIENCE_SERVICE: Record<string, [string, string]> = {
+  "/industries/dental/": ["Managed dental billing and coding", "Dental billing"],
+  "/industries/medical/": ["Managed medical billing and coding", "Medical billing"],
+  "/industries/dso/": ["Revenue cycle management for DSOs and group practices", "Revenue cycle management"],
+};
 
 /**
  * Structured data built from the visible page content; null until the site origin
  * is confirmed. Each page carries a short Organization (same @id as the homepage's
  * full one), a WebPage tied to the site WebSite, a BreadcrumbList, a Service node on
- * the eight stage pages, and the FAQ when the page shows one (verbatim, so they can't drift).
+ * the service and industry pages, and the FAQ when the page shows one (verbatim).
  */
 function schemaFor(page: Page) {
   if (!SITE_URL) return null;
   const url = `${SITE_URL}${page.route}`;
-  const isService = page.group === "services" && page.route !== "/services/";
-  const webpage: Record<string, unknown> = {
-    "@type": "WebPage",
-    "@id": `${url}#webpage`,
-    url,
-    name: page.seo.title,
-    description: page.seo.description,
-    isPartOf: { "@id": WEBSITE_ID },
-    about: { "@id": ORG_ID },
-    inLanguage: "en-US",
-    breadcrumb: { "@id": `${SITE_URL}${page.route}#breadcrumb` },
-  };
-  if (isService) webpage.mainEntity = { "@id": `${url}#service` };
-  const graph: object[] = [orgRef(), webpage, breadcrumbFor(page)];
-  if (isService)
-    graph.push({
-      "@type": "Service",
-      "@id": `${url}#service`,
-      name: page.label,
-      serviceType: "Revenue cycle management",
-      description: page.seo.description,
-      provider: { "@id": ORG_ID },
-      areaServed: { "@type": "Country", name: "United States" },
-      url,
-    });
+  const audience = AUDIENCE_SERVICE[page.route];
+  const service: [string, string] | null =
+    page.group === "services" && page.route !== "/services/" ? [page.label, "Revenue cycle management"] : audience ?? null;
+  const graph: object[] = [
+    orgRef(),
+    webPageNode(page.route, page.seo.title, page.seo.description, service ? { mainEntity: { "@id": `${url}#service` } } : {}),
+    breadcrumbNode(page.route, trailFor(page)),
+  ];
+  if (service) graph.push(serviceNode(page.route, service[0], service[1], page.seo.description));
   if (page.faq.length) graph.push({ "@id": `${url}#faq`, ...faqSchema(page.faq) });
   return { "@context": "https://schema.org", "@graph": graph };
 }

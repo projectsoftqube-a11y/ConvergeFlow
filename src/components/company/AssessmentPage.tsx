@@ -5,6 +5,7 @@ import { ASSESSMENT_FIELDS, demoTopics } from "@/lib/demoForm";
 import { ASSESSMENT_FORM } from "@/content/site/forms";
 import type { SitePage } from "@/content/site/types";
 import { SiteSection } from "@/components/site/Sections";
+import { StageStatement } from "@/components/services/StageFeatures";
 import { AfterRequest, Agenda, RequestHero, TopicChips, type WizardConfig } from "./DemoPage";
 
 /** The assessment form in three short steps: the practice, the person, what to look at first. */
@@ -38,6 +39,7 @@ export function AssessmentPage({ page }: { page: SitePage }) {
       {page.sections.map((s, k) => {
         if (s.kind === "cards") return <Agenda key={k} s={s} sheet={{ title: "Assessment scope", sub: "Tick the areas on the form; we confirm them on the scoping call" }} />;
         if (s.kind === "steps") return <AfterRequest key={k} s={s} />;
+        if (s.kind === "statement") return <StageStatement key={k} s={s} />;
         return <SiteSection key={k} s={s} />;
       })}
     </>

@@ -23,6 +23,36 @@ export const ROBOTS = { index: true, follow: true };
  */
 export const GOOGLE_VERIFICATION = process.env.GOOGLE_SITE_VERIFICATION?.trim() || undefined;
 
+/** Bing Webmaster Tools ownership check (action plan D8): the msvalidate.01 content value. */
+export const BING_VERIFICATION = process.env.BING_SITE_VERIFICATION?.trim() || undefined;
+
+/**
+ * External profiles that represent ConvergeFlow (Organization sameAs, action
+ * plan S1 / S8). Add each profile's URL here when it goes live (LinkedIn,
+ * Google Business Profile, Clutch, G2, Crunchbase, Open Dental directory) and
+ * redeploy, so search engines and AI assistants can tie them to the site.
+ */
+export const SAME_AS: string[] = [];
+
+/**
+ * Organization facts that appear in structured data once approved for
+ * publication (action plan B1, B3, S1). Leave null until confirmed; never guess.
+ * address example: { streetAddress: "…", addressLocality: "Austin", addressRegion: "TX", postalCode: "…", addressCountry: "US" }
+ */
+export const ORG: {
+  legalName: string | null;
+  address: { streetAddress: string; addressLocality: string; addressRegion: string; postalCode: string; addressCountry: "US" } | null;
+  foundingDate: string | null;
+  numberOfEmployees: number | null;
+  priceRange: string | null;
+} = {
+  legalName: null,
+  address: null,
+  foundingDate: null,
+  numberOfEmployees: null,
+  priceRange: null,
+};
+
 /** Canonical URL for a route, or undefined while the origin is unconfirmed. */
 export const canonicalFor = (route: string) => (SITE_URL ? `${SITE_URL}${route}` : undefined);
 

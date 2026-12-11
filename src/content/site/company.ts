@@ -6,8 +6,8 @@
  * minimum-necessary PHI) plus the plain statements update note 2.7 asks for
  * (HIPAA business associate, BAA before any data is shared, encryption in
  * transit and at rest, data location and retention set in the agreement).
- * Hari to confirm these before launch. No certification, SOC 2 or badge is claimed. The OpenDental page is held (V2 plan) and
- * OpenDental is covered within Technology and How It Works.
+ * Hari to confirm these before launch. No certification, SOC 2 or badge is claimed. The Open Dental page is held (V2 plan) and
+ * Open Dental is covered within Technology and How It Works.
  */
 import type { SitePage } from "./types";
 
@@ -27,11 +27,9 @@ export const CONTACT = {
 };
 
 /**
- * Leadership for About (update note 2.10). Each entry shows once it is filled in;
- * add names, titles, a short bio and a photo path here. The founding clinical
- * partner is listed the same way, once they have approved being named.
+ * The founding clinical partner for About (update note 2.10), once they have
+ * approved being named. Named team members live in src/content/site/people.ts.
  */
-export const LEADERSHIP: { name: string; title: string; bio: string; photo?: string }[] = [];
 export const CLINICAL_PARTNER: { name: string; description: string } | null = null;
 
 export const COMPANY_PAGES: SitePage[] = [
@@ -41,7 +39,7 @@ export const COMPANY_PAGES: SitePage[] = [
     label: "Service delivery",
     group: "company",
     seo: {
-      title: "How Managed RCM Works | ConvergeFlow",
+      title: "How Outsourced Revenue Cycle Management Works | ConvergeFlow",
       description:
         "How the work starts: agree scope and owners, set up approved access, map your payers, confirm launch criteria, then run daily queues and weekly trend reports.",
     },
@@ -67,7 +65,7 @@ export const COMPANY_PAGES: SitePage[] = [
         items: [
           { title: "Agree the scope and owners", body: "The stages we own, the work your practice keeps and who escalates to whom." },
           { title: "Prepare practice inputs", body: "Complete clinical records, provider details, payer contracts and a route for timely clarification." },
-          { title: "Set up approved access", body: "Approved system access, starting with OpenDental; payer credentials encrypted in our vault with role-based access." },
+          { title: "Set up approved access", body: "Approved system access, starting with Open Dental; payer credentials encrypted in our vault with role-based access." },
           { title: "Map your payers once", body: "Each carrier routed to the right workflow, so verifications and follow-up run consistently." },
           { title: "Confirm launch criteria", body: "Work queues, escalation contacts, reporting cadence and acceptance criteria confirmed together." },
         ],
@@ -129,7 +127,7 @@ export const COMPANY_PAGES: SitePage[] = [
     label: "Technology",
     group: "company",
     seo: {
-      title: "AI Agents for Revenue Cycle Work | ConvergeFlow Technology",
+      title: "AI Agents for Dental & Medical Billing | ConvergeFlow",
       description:
         "AI agents run payer-portal checks ahead of each appointment, capture proof of every result and write it back to your practice system. Specialists own the outcome.",
     },
@@ -137,7 +135,7 @@ export const COMPANY_PAGES: SitePage[] = [
       eyebrow: "Technology",
       title: "AI agents do the portal work.",
       accent: "Our specialists own the outcome.",
-      lead: "Agents check eligibility and benefits across payer portals ahead of each appointment, capture proof of what the payer showed and write the result back to your practice system, starting with OpenDental. Our specialists review the results and own every exception.",
+      lead: "Agents check eligibility and benefits across payer portals ahead of each appointment, capture proof of what the payer showed and write the result back to your practice system, starting with Open Dental. Our specialists review the results and own every exception.",
       actions: [DEMO, { label: "Security & data handling", href: "/technology/security/" }],
       visual: {
         kind: "document",
@@ -165,7 +163,7 @@ export const COMPANY_PAGES: SitePage[] = [
         title: "From your schedule",
         accent: "back to your system.",
         items: [
-          { title: "Practice system", body: "Secure access to appointments and insurance data, starting with OpenDental." },
+          { title: "Practice system", body: "Secure access to appointments and insurance data, starting with Open Dental." },
           { title: "Payer portals", body: "Checks and follow-up run across payer portals and approved channels." },
           { title: "Specialist review", body: "People review results and handle anything automation can't." },
           { title: "Evidence recorded", body: "Portal captures, reference numbers and timestamps stored securely." },
@@ -182,7 +180,7 @@ export const COMPANY_PAGES: SitePage[] = [
         items: [
           { icon: "calendar", title: "Run checks ahead of appointments", body: "Agents work through the schedule ahead of each visit, checking eligibility and benefits across payer portals." },
           { icon: "eye", title: "Capture the proof", body: "Each result is saved with a screenshot or PDF of what the payer showed, the payer reference and the date." },
-          { icon: "link", title: "Write results back", body: "The result and a note go into your practice system, starting with OpenDental, where your staff already look." },
+          { icon: "link", title: "Write results back", body: "The result and a note go into your practice system, starting with Open Dental, where your staff already look." },
         ],
       },
       {
@@ -230,11 +228,11 @@ export const COMPANY_PAGES: SitePage[] = [
       },
       {
         kind: "feature",
-        eyebrow: "OpenDental relationship",
+        eyebrow: "Open Dental relationship",
         title: "Built into your PMS,",
-        accent: "starting with OpenDental.",
+        accent: "starting with Open Dental.",
         body: [
-          "We start with OpenDental practices. Access to appointments and insurance data is approved by your practice, and results are written back where your staff already look.",
+          "We start with [Open Dental](/open-dental-billing-services/) practices. Access to appointments and insurance data is approved by your practice, and results are written back where your staff already look.",
           "The supported versions, the information read and written, and how failures are handled are confirmed with you during setup. Other practice systems are confirmed during scoping.",
         ],
         points: ["Secure access to appointments and insurance data", "Results written back with evidence", "Setup details confirmed with your practice"],
@@ -244,7 +242,7 @@ export const COMPANY_PAGES: SitePage[] = [
     faq: [
       { q: "Is the service fully automated?", a: "No. AI agents run the repeatable portal steps; specialists review the results and own decisions and exceptions. Final payment always depends on payer adjudication." },
       { q: "What do the AI agents actually do?", a: "They check eligibility and benefits across payer portals ahead of appointments, capture a screenshot or PDF of each result with the payer reference and date, and write the result back to your practice system. Read more in [AI agents in revenue cycle management](/resources/ai-agents-revenue-cycle-management/)." },
-      { q: "Which practice systems do you support?", a: "We start with OpenDental. If your practice uses another system, we'll confirm what is supported during scoping." },
+      { q: "Which practice systems do you support?", a: "We start with Open Dental. If your practice uses another system, we'll confirm what is supported during scoping." },
       { q: "What happens when a payer portal changes?", a: "Specialists resolve portal changes and MFA prompts so checks keep moving, and anything unresolved is visible in the daily queue." },
     ],
     cta: {
@@ -261,7 +259,7 @@ export const COMPANY_PAGES: SitePage[] = [
     label: "Security & data handling",
     group: "company",
     seo: {
-      title: "Security & Data Handling for RCM | ConvergeFlow",
+      title: "HIPAA Security & Data Handling for RCM | ConvergeFlow",
       description:
         "HIPAA business associate: BAA signed before any data is shared, encryption in transit and at rest, role-based access, audit logs and minimum-necessary PHI.",
     },
@@ -369,7 +367,7 @@ export const COMPANY_PAGES: SitePage[] = [
         cols: 3,
         items: [
           { icon: "users", title: "Fully managed service", body: "Our specialists own the work, not just a dashboard." },
-          { icon: "link", title: "Built into your PMS", body: "Starting with OpenDental, results land where staff already look." },
+          { icon: "link", title: "Built into your PMS", body: "Starting with Open Dental, results land where staff already look." },
           { icon: "tooth", title: "Dental-specific expertise", body: "CDT codes, tooth and surface detail, narratives and attachments." },
           { icon: "user", title: "Clear accountability", body: "Every handoff has a named owner and a documented status." },
           { icon: "fileCheck", title: "Evidence for every step", body: "Payer references, dates and submission proof retained." },
@@ -410,7 +408,7 @@ export const COMPANY_PAGES: SitePage[] = [
       },
       {
         q: "What access to our systems do you need?",
-        a: "Only the access your practice approves: your practice system, starting with OpenDental, and the payer portals in scope. Payer credentials are encrypted in our vault, with role-based access.",
+        a: "Only the access your practice approves: your practice system, starting with Open Dental, and the payer portals in scope. Payer credentials are encrypted in our vault, with role-based access.",
       },
       {
         q: "What do we keep as proof of the work?",
@@ -443,7 +441,7 @@ export const COMPANY_PAGES: SitePage[] = [
       eyebrow: "About ConvergeFlow",
       title: "The team that",
       accent: "owns the work.",
-      lead: "ConvergeFlow provides managed revenue cycle services for dental and medical practices, combining workflow technology with specialists who handle verification, claims, payments and follow-up.",
+      lead: "ConvergeFlow provides managed revenue cycle services for dental and medical practices across the United States, combining workflow technology with specialists who handle verification, claims, payments and follow-up.",
       actions: [{ label: "Contact the team", href: "/contact/" }, DEMO],
       visual: {
         kind: "photo",
@@ -524,7 +522,7 @@ export const COMPANY_PAGES: SitePage[] = [
     label: "Pricing",
     group: "company",
     seo: {
-      title: "Managed RCM Pricing & Proposals | ConvergeFlow",
+      title: "Dental & Medical Billing Pricing Models | ConvergeFlow",
       description:
         "Two pricing models: dedicated staffing billed hourly, or a percentage of collections. See what shapes a proposal and how to request one.",
     },
@@ -559,6 +557,17 @@ export const COMPANY_PAGES: SitePage[] = [
           },
         ],
       },
+      // Action plan P10: what each stage covers, and tools to size the decision.
+      {
+        kind: "feature",
+        eyebrow: "What a proposal covers",
+        title: "Price the same work",
+        accent: "across every option.",
+        body: [
+          "A proposal is built from the stages you choose: [registration](/services/patient-registration/), [eligibility and benefits verification](/services/eligibility-verification/), [prior authorization](/services/prior-authorization/), [dental coding](/services/dental-coding/) or [medical coding](/services/medical-coding/), [claims submission](/services/claims-submission/), [payment posting](/services/payment-posting/), [denial management](/services/denial-management/) and [A/R follow-up](/services/ar-management/).",
+          "To compare options on your own numbers, use the [billing cost calculator](/tools/billing-cost-calculator/), read [how to choose an RCM partner](/resources/how-to-choose-rcm-partner/), or start with a [free assessment](/assessment/).",
+        ],
+      },
       {
         kind: "steps",
         eyebrow: "How to request a proposal",
@@ -581,7 +590,7 @@ export const COMPANY_PAGES: SitePage[] = [
           { icon: "layers", title: "Stages in scope", body: "Which of the eight stages our team would own." },
           { icon: "building", title: "Practices and locations", body: "How many practices and locations are included." },
           { icon: "shield", title: "Payer mix and portals", body: "The payers and portals your practice works with." },
-          { icon: "link", title: "Practice systems", body: "Your practice management system, starting with OpenDental." },
+          { icon: "link", title: "Practice systems", body: "Your practice management system, starting with Open Dental." },
           { icon: "chart", title: "Reporting needs", body: "The measures and cadence your team wants to review." },
           { icon: "alert", title: "Current backlog", body: "Open claims, denials and aging balances to work through." },
         ],
@@ -606,7 +615,7 @@ export const COMPANY_PAGES: SitePage[] = [
         q: "Is there a free assessment?",
         a: "Yes. A [free revenue cycle assessment](/assessment/) reviews how your revenue cycle works today and gives you a written summary of what to fix first. Any starting arrangement after that is confirmed in writing.",
       },
-      { q: "Do you charge per claim or per provider?", a: "No. Fees follow one of two models: dedicated staffing billed hourly, or a percentage of collections. Your proposal states which applies and how it is calculated for your scope." },
+      { q: "Do you charge per claim or per provider?", a: "No. Fees follow one of two models: dedicated staffing billed hourly, or a percentage of collections. Your proposal states which applies and how it is calculated for your scope; the [billing cost calculator](/tools/billing-cost-calculator/) helps you compare it with in-house costs." },
       { q: "Can we start with one stage and add more later?", a: "Yes. Scope is agreed per practice and can be extended once the first stages are running." },
     ],
     cta: {
@@ -630,7 +639,7 @@ export const COMPANY_PAGES: SitePage[] = [
       eyebrow: "Contact",
       title: "Talk to",
       accent: "the team.",
-      lead: "For questions about managed revenue cycle services for your practice, contact Hari Patel directly or request a demo.",
+      lead: "For questions about managed revenue cycle services for your US dental or medical practice, contact Hari Patel directly or request a demo.",
       actions: [],
       visual: { kind: "contact" },
     },
@@ -667,6 +676,17 @@ export const COMPANY_PAGES: SitePage[] = [
         accent: "out of email.",
         body: [
           "Please don't send patient information, account numbers or payer portal credentials by email or phone. If access is needed, we'll agree a secure way to share it during setup.",
+        ],
+      },
+      // Action plan P10: give visitors (and crawlers) somewhere to go next.
+      {
+        kind: "feature",
+        eyebrow: "Before you write",
+        title: "Answers you may",
+        accent: "already need.",
+        body: [
+          "Most first questions are answered in [how it works](/how-it-works/), [pricing](/pricing/) and [security and data handling](/technology/security/). The [services](/services/) page lists the eight stages our team can own, and [dental billing services](/dental-billing-services/) and [medical billing services](/medical-billing-services/) explain each in depth.",
+          "If you'd rather see where your own claims stall, start with a [free revenue cycle assessment](/assessment/), or browse the [articles and guides](/resources/) for practice teams.",
         ],
       },
     ],
@@ -719,6 +739,17 @@ export const COMPANY_PAGES: SitePage[] = [
           { title: "We reply", body: "We contact you to arrange a time; a request is not a booked appointment." },
           { title: "Walkthrough", body: "We walk through your workflow and the stages in question." },
           { title: "Scope summary", body: "You receive a summary of the scope we discussed." },
+        ],
+      },
+      // Action plan P10: preparation links.
+      {
+        kind: "feature",
+        eyebrow: "Prepare for the conversation",
+        title: "A little reading",
+        accent: "goes a long way.",
+        body: [
+          "See [how the work runs day to day](/how-it-works/), what the [AI agents and specialists](/technology/) each do, and how fees are set on the [pricing](/pricing/) page. If you use Open Dental, [Open Dental billing services](/open-dental-billing-services/) explains how results are written back.",
+          "Not ready for a demo? A [free revenue cycle assessment](/assessment/) looks at where claims and payments stall in your practice today, and the [days in A/R calculator](/tools/days-in-ar-calculator/) gives you a first number in a minute.",
         ],
       },
     ],
@@ -781,6 +812,17 @@ export const COMPANY_PAGES: SitePage[] = [
           { title: "Written summary", body: "Where claims and payments stall, what to fix first, and which work our team could own." },
         ],
       },
+      // Action plan P10: the detail behind each area reviewed.
+      {
+        kind: "feature",
+        eyebrow: "Go deeper",
+        title: "The detail behind",
+        accent: "each area we review.",
+        body: [
+          "Each area of the assessment maps to a stage our team runs every day: [insurance verification](/services/eligibility-verification/), [prior authorization](/services/prior-authorization/), [coding and claim preparation](/services/dental-coding/), [denial management](/services/denial-management/), [payment posting](/services/payment-posting/) and [A/R follow-up](/services/ar-management/).",
+          "Want a first number before the call? The [days in A/R calculator](/tools/days-in-ar-calculator/) takes three figures from your reports, and the [six revenue cycle KPIs](/resources/revenue-cycle-kpis/) explain what to look at next.",
+        ],
+      },
       {
         kind: "statement",
         text: "The assessment is free.",
@@ -792,7 +834,7 @@ export const COMPANY_PAGES: SitePage[] = [
       { q: "What does the assessment cost?", a: "Nothing. It is a free review of how your revenue cycle works today." },
       {
         q: "What do we need to share?",
-        a: "Start with the short form. On the scoping call we agree which reports would help, such as an aging report or a denial summary, and a secure way to share them. Please don't send patient information through the form or by email.",
+        a: "Start with the short form. On the scoping call we agree which reports would help, such as an [A/R aging](/glossary/accounts-receivable-aging/) report or a denial summary, and a secure way to share them. Please don't send patient information through the form or by email.",
       },
       { q: "How long does it take?", a: "It depends on the areas you want reviewed and the reports available. We agree a date for your written summary on the scoping call." },
       { q: "Is this the same as a demo?", a: "No. A [demo](/demo/) shows how ConvergeFlow works. The assessment looks at how your revenue cycle works today. You can ask for both." },

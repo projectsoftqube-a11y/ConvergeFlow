@@ -995,3 +995,12 @@
   height: 16px;
   color: var(--mint);
 }
+
+.personCreds {
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.person {
+  scroll-margin-top: calc(var(--header-h) + 1.5rem);
+}

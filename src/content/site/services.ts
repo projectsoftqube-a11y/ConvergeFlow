@@ -3,6 +3,16 @@
  * Sources: RCM brochure pp. 2–6, Dental billing brochure pp. 2–6, V2 page outlines 02–10.
  */
 import type { JourneyGroup, SitePage } from "./types";
+// In-depth sections (SEO action plan X1/X2), written as Markdown in src/content/longform/.
+import patient_registrationDepth, { heading as patient_registrationHeading } from "@/content/longform/services/patient-registration";
+import eligibility_verificationDepth, { heading as eligibility_verificationHeading } from "@/content/longform/services/eligibility-verification";
+import prior_authorizationDepth, { heading as prior_authorizationHeading } from "@/content/longform/services/prior-authorization";
+import dental_codingDepth, { heading as dental_codingHeading } from "@/content/longform/services/dental-coding";
+import medical_codingDepth, { heading as medical_codingHeading } from "@/content/longform/services/medical-coding";
+import claims_submissionDepth, { heading as claims_submissionHeading } from "@/content/longform/services/claims-submission";
+import payment_postingDepth, { heading as payment_postingHeading } from "@/content/longform/services/payment-posting";
+import denial_managementDepth, { heading as denial_managementHeading } from "@/content/longform/services/denial-management";
+import ar_managementDepth, { heading as ar_managementHeading } from "@/content/longform/services/ar-management";
 
 const DEMO = { label: "Request a Demo", href: "/demo/" };
 
@@ -96,7 +106,7 @@ export const SERVICE_PAGES: SitePage[] = [
       lead: "ConvergeFlow's team works the revenue cycle for dental and medical practices: benefits verified before care, claims prepared and followed to a decision, payments posted and every balance resolved, with an owner and a documented status at each handoff.",
       actions: [DEMO, { label: "See the eight stages", href: "#journey" }],
       visual: { kind: "none" },
-      facts: ["Fully managed service", "Evidence for every check", "Starting with OpenDental"],
+      facts: ["Fully managed service", "Evidence for every check", "Starting with Open Dental"],
     },
     sections: [
       {
@@ -159,7 +169,7 @@ export const SERVICE_PAGES: SitePage[] = [
       },
       {
         q: "Which practice management systems do you work with?",
-        a: "We start with OpenDental, where results land where your staff already look. If your practice uses another system, tell us during the demo and we will confirm what is supported.",
+        a: "We start with Open Dental, where results land where your staff already look. If your practice uses another system, tell us during the demo and we will confirm what is supported.",
       },
       {
         q: "Do you guarantee collections or payment amounts?",
@@ -181,7 +191,7 @@ export const SERVICE_PAGES: SitePage[] = [
     group: "services",
     stage: stageOf("/services/patient-registration/"),
     seo: {
-      title: "Patient Registration & Demographic Review | ConvergeFlow",
+      title: "Patient Registration & Insurance Intake Services",
       description:
         "Legal name, date of birth, subscriber details and member ID verified before the visit, with duplicate records caught before they reach a claim.",
     },
@@ -262,6 +272,7 @@ export const SERVICE_PAGES: SitePage[] = [
         photo: { src: "/assets/photos/v2/registration-feature.jpg", alt: "Front-desk coordinator scanning a patient's insurance card at reception", caption: "Right person, right plan" },
         link: { label: "Eligibility & benefits", href: "/services/eligibility-verification/" },
       },
+      { kind: "longform", id: "in-depth", ...patient_registrationHeading, markdown: patient_registrationDepth },
     ],
     faq: [
       {
@@ -292,7 +303,7 @@ export const SERVICE_PAGES: SitePage[] = [
     group: "services",
     stage: stageOf("/services/eligibility-verification/"),
     seo: {
-      title: "Insurance Eligibility Verification Services | ConvergeFlow",
+      title: "Dental & Medical Insurance Verification Services",
       description:
         "Coverage, deductibles, maximums, frequencies and waiting periods checked before the visit, with the payer reference, date and source recorded.",
     },
@@ -300,7 +311,7 @@ export const SERVICE_PAGES: SitePage[] = [
       eyebrow: "Before care · Eligibility & benefits",
       title: "Benefits verified",
       accent: "before the visit.",
-      lead: "Active coverage is only the starting point. Our team checks the details that actually decide payment across payer portals, records the payer reference, date and source, and returns results where your staff already look, starting with OpenDental.",
+      lead: "Active coverage is only the starting point. Our team checks the details that actually decide payment across payer portals, records the payer reference, date and source, and returns results where your staff already look, starting with Open Dental.",
       actions: [DEMO, { label: "Next: Prior authorization", href: "/services/prior-authorization/" }],
       visual: {
         kind: "document",
@@ -351,7 +362,7 @@ export const SERVICE_PAGES: SitePage[] = [
         eyebrow: "Evidence and system delivery",
         title: "Evidence for",
         accent: "every check.",
-        body: "Results are returned with the evidence behind each answer, starting with OpenDental practices, and stored securely.",
+        body: "Results are returned with the evidence behind each answer, starting with Open Dental practices, and stored securely.",
         items: [
           { icon: "eye", title: "Portal capture", body: "What the payer portal showed at the time of the check." },
           { icon: "stamp", title: "Payer reference", body: "Reference number recorded against the patient and visit." },
@@ -377,6 +388,7 @@ export const SERVICE_PAGES: SitePage[] = [
         accent: "It does not guarantee the final insurance payment.",
         sub: "Benefits vary by plan, and final payment always depends on payer adjudication.",
       },
+      { kind: "longform", id: "in-depth", ...eligibility_verificationHeading, markdown: eligibility_verificationDepth },
     ],
     faq: [
       {
@@ -393,7 +405,7 @@ export const SERVICE_PAGES: SitePage[] = [
       },
       {
         q: "Where do results appear?",
-        a: "Starting with OpenDental, results land where staff already look. For other systems, we'll confirm the delivery method during scoping.",
+        a: "Starting with Open Dental, results land where staff already look. For other systems, we'll confirm the delivery method during scoping.",
       },
     ],
     cta: {
@@ -411,7 +423,7 @@ export const SERVICE_PAGES: SitePage[] = [
     group: "services",
     stage: stageOf("/services/prior-authorization/"),
     seo: {
-      title: "Prior Authorization & Predetermination | ConvergeFlow",
+      title: "Prior Authorization Services for Practices | ConvergeFlow",
       description:
         "Authorization requirements checked, requests tracked to a decision, and reference numbers and valid dates recorded against the planned service.",
     },
@@ -493,6 +505,7 @@ export const SERVICE_PAGES: SitePage[] = [
           items: ["Requirement checks for planned services", "Request preparation and submission", "Follow-up to a decision", "References and valid dates tracked; expirations flagged"],
         },
       },
+      { kind: "longform", id: "in-depth", ...prior_authorizationHeading, markdown: prior_authorizationDepth },
     ],
     faq: [
       { q: "Is an approval a guarantee of payment?", a: "No. An authorization confirms the plan approved the service; payment still depends on the claim, the plan's rules and payer adjudication." },
@@ -520,7 +533,7 @@ export const SERVICE_PAGES: SitePage[] = [
     group: "services",
     stage: stageOf("/services/dental-coding/"),
     seo: {
-      title: "Dental Coding & Claim Preparation (CDT) | ConvergeFlow",
+      title: "Dental Coding Services: CDT Claim Preparation | ConvergeFlow",
       description:
         "CDT codes matched to the documented care, with tooth, surface, narrative and attachment detail checked before each dental claim is created.",
     },
@@ -587,6 +600,7 @@ export const SERVICE_PAGES: SitePage[] = [
         text: "When a record is unclear, we ask the dentist.",
         accent: "Reimbursement preferences never determine the code.",
       },
+      { kind: "longform", id: "in-depth", ...dental_codingHeading, markdown: dental_codingDepth },
     ],
     faq: [
       { q: "Who decides the code?", a: "The documented care does. When the record is unclear, our team sends a query to the dentist rather than choosing a code for reimbursement reasons." },
@@ -610,7 +624,7 @@ export const SERVICE_PAGES: SitePage[] = [
     group: "services",
     stage: stageOf("/services/medical-coding/"),
     seo: {
-      title: "Medical Coding Services: CPT, ICD-10 & HCPCS | ConvergeFlow",
+      title: "Outsourced Medical Coding: CPT, ICD-10 & HCPCS",
       description: "CPT, ICD-10-CM and HCPCS codes supported by the documentation, charges matched to each encounter, and every medical claim checked before it is sent.",
     },
     hero: {
@@ -691,6 +705,7 @@ export const SERVICE_PAGES: SitePage[] = [
         text: "When documentation is unclear, we query the provider.",
         accent: "Reimbursement never decides the code.",
       },
+      { kind: "longform", id: "in-depth", ...medical_codingHeading, markdown: medical_codingDepth },
     ],
     faq: [
       { q: "Who decides the code?", a: "The documentation does. When a note is unclear or incomplete, our team sends a compliant query to the provider rather than choosing a code for reimbursement reasons." },
@@ -716,7 +731,7 @@ export const SERVICE_PAGES: SitePage[] = [
     group: "services",
     stage: stageOf("/services/claims-submission/"),
     seo: {
-      title: "Claims Submission & Claim Status Follow-up | ConvergeFlow",
+      title: "Insurance Claims Submission Services | ConvergeFlow",
       description:
         "Claims scrubbed for required fields and payer rules, sent through payer-approved channels with proof of transmission, and followed to a decision.",
     },
@@ -795,6 +810,7 @@ export const SERVICE_PAGES: SitePage[] = [
         ],
         photo: { src: "/assets/photos/v2/claims-feature.jpg", alt: "Billing specialist reviewing claims across two monitors with a printed checklist", caption: "Sent with proof" },
       },
+      { kind: "longform", id: "in-depth", ...claims_submissionHeading, markdown: claims_submissionDepth },
     ],
     faq: [
       { q: "What is an 837D?", a: "The standard electronic format for dental claims. Medical claims use their own formats and channels, confirmed during scoping." },
@@ -819,7 +835,7 @@ export const SERVICE_PAGES: SitePage[] = [
     group: "services",
     stage: stageOf("/services/payment-posting/"),
     seo: {
-      title: "Payment Posting & Reconciliation (ERA/EOB) | ConvergeFlow",
+      title: "Payment Posting Services: ERA, EOB & EFT Reconciliation",
       description:
         "ERAs and EOBs posted to the right claim and matched to EFT or check deposits, with every adjustment traceable and secondary coverage passed on.",
     },
@@ -881,6 +897,7 @@ export const SERVICE_PAGES: SitePage[] = [
           { icon: "users", title: "Coordination of benefits", body: "Payer order confirmed and primary results passed on before the final statement." },
         ],
       },
+      { kind: "longform", id: "in-depth", ...payment_postingHeading, markdown: payment_postingDepth },
     ],
     faq: [
       { q: "What's the difference between an ERA and an EOB?", a: "An EOB (explanation of benefits) is the payer's statement of how a claim was processed, sent on paper or electronically; an ERA (electronic remittance advice) is the electronic version used for posting. Both are posted to the claim they pay." },
@@ -902,7 +919,7 @@ export const SERVICE_PAGES: SitePage[] = [
     group: "services",
     stage: stageOf("/services/denial-management/"),
     seo: {
-      title: "Denial Management & Appeals | ConvergeFlow",
+      title: "Denial Management & Claim Appeals | ConvergeFlow",
       description:
         "Denials classified by root cause, then corrected, reconsidered or appealed on deadline, with underpayments reviewed against your payer contract.",
     },
@@ -977,6 +994,7 @@ export const SERVICE_PAGES: SitePage[] = [
         accent: "Outcomes remain payer-dependent.",
         sub: "No recovery or reimbursement outcome is guaranteed.",
       },
+      { kind: "longform", id: "in-depth", ...denial_managementHeading, markdown: denial_managementDepth },
     ],
     faq: [
       { q: "Can you guarantee overturned denials?", a: "No. We classify the cause and pursue the right path on deadline, but the decision belongs to the payer." },
@@ -998,7 +1016,7 @@ export const SERVICE_PAGES: SitePage[] = [
     group: "services",
     stage: stageOf("/services/ar-management/"),
     seo: {
-      title: "A/R Follow-up & Revenue Cycle Reporting | ConvergeFlow",
+      title: "Accounts Receivable Recovery Services | ConvergeFlow",
       description:
         "Accounts receivable worked by age and value, every payer contact documented, patients billed only for verified balances and credits resolved.",
     },
@@ -1065,6 +1083,7 @@ export const SERVICE_PAGES: SitePage[] = [
         ],
         note: "Targets are set from your baseline and agreed scope. No reimbursement outcome is guaranteed.",
       },
+      { kind: "longform", id: "in-depth", ...ar_managementHeading, markdown: ar_managementDepth },
     ],
     faq: [
       { q: "What does account closure mean?", a: "An account is closed only when it has a documented financial resolution: paid, adjusted according to contract, billed to the patient for a verified amount, or refunded." },

@@ -5,7 +5,7 @@ import { Preloader } from "@/components/layout/Preloader";
 import { BackToTop } from "@/components/layout/BackToTop";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { HOME_META } from "@/content/site/home";
-import { GOOGLE_VERIFICATION, ROBOTS, SITE_URL } from "@/lib/site";
+import { BING_VERIFICATION, GOOGLE_VERIFICATION, ROBOTS, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -39,7 +39,10 @@ export const metadata: Metadata = {
   applicationName: "ConvergeFlow",
   // Indexable (see src/lib/site.ts).
   robots: ROBOTS,
-  ...(GOOGLE_VERIFICATION ? { verification: { google: GOOGLE_VERIFICATION } } : {}),
+  // Search Console (GOOGLE_SITE_VERIFICATION) and Bing Webmaster Tools (BING_SITE_VERIFICATION) ownership tags, when set.
+  ...(GOOGLE_VERIFICATION || BING_VERIFICATION
+    ? { verification: { ...(GOOGLE_VERIFICATION ? { google: GOOGLE_VERIFICATION } : {}), ...(BING_VERIFICATION ? { other: { "msvalidate.01": BING_VERIFICATION } } : {}) } }
+    : {}),
 };
 
 /**

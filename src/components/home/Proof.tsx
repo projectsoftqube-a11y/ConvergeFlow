@@ -2,7 +2,8 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/site/Icon";
 import { SectionHead, TitleText } from "@/components/site/Title";
 import { PostCard } from "@/components/blog/PostCard";
-import { CASE_STUDIES, HOME_AUDIENCES, HOME_OPERATOR, HOME_TRUST, RESULTS } from "@/content/site/home";
+import { Photo } from "@/components/ui/Photo";
+import { CASE_STUDIES, CLIENT_DESCRIPTORS, HOME_AUDIENCES, HOME_OPERATOR, HOME_TRUST, RESULTS } from "@/content/site/home";
 import styles from "./Proof.module.css";
 
 /** The trust bar under the hero: confirmed facts only (no client count or certification until confirmed). */
@@ -109,6 +110,11 @@ export function ClientResults() {
                 <p>&ldquo;{c.quote}&rdquo;</p>
               </blockquote>
               <p className={styles.casePerson}>
+                {c.photo && (
+                  <span className={styles.casePhoto}>
+                    <Photo src={c.photo} alt={c.person} fill sizes="48px" />
+                  </span>
+                )}
                 <b>{c.person}</b>
                 <span>
                   {c.role}, {c.client}
@@ -128,6 +134,23 @@ export function ClientResults() {
           ))}
         </ul>
       </div>
+    </section>
+  );
+}
+
+/**
+ * Who we work with, as anonymised descriptors (action plan U9). Renders
+ * nothing until at least three are approved in CLIENT_DESCRIPTORS.
+ */
+export function ClientDescriptors() {
+  if (CLIENT_DESCRIPTORS.length < 3) return null;
+  return (
+    <section className={styles.descriptors} aria-label="Practices we work with">
+      <ul className={`container ${styles.descriptorList}`}>
+        {CLIENT_DESCRIPTORS.map((d) => (
+          <li key={d}>{d}</li>
+        ))}
+      </ul>
     </section>
   );
 }

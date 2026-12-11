@@ -18,6 +18,9 @@ import type { PostMeta } from "./types";
 /** Published posts carry this date until the team sets its own. */
 const PUBLISHED = "2026-12-09";
 
+/** All twelve were expanded to 1,500 to 1,800 words with sources on this date (action plan P2/P3). */
+const EXPANDED = "2026-12-11";
+
 export const POSTS: PostMeta[] = [
   {
     slug: "how-to-choose-rcm-partner",
@@ -32,6 +35,7 @@ export const POSTS: PostMeta[] = [
     review: "Low",
     published: true,
     date: PUBLISHED,
+    updated: EXPANDED,
     service: "/why-convergeflow/",
     related: ["in-house-vs-outsourced-dental-billing", "ai-agents-revenue-cycle-management", "rcm-for-dsos-multi-location-groups"],
   },
@@ -48,6 +52,7 @@ export const POSTS: PostMeta[] = [
     review: "Medium",
     published: true,
     date: PUBLISHED,
+    updated: EXPANDED,
     service: "/services/eligibility-verification/",
     related: ["dental-claim-denial-reasons", "prior-authorization-guide", "ai-agents-revenue-cycle-management"],
   },
@@ -64,6 +69,7 @@ export const POSTS: PostMeta[] = [
     review: "Medium",
     published: true,
     date: PUBLISHED,
+    updated: EXPANDED,
     service: "/services/denial-management/",
     related: ["how-to-appeal-denied-claim", "dental-insurance-verification-checklist", "cdt-coding-mistakes", "era-eft-payment-posting-explained"],
   },
@@ -80,6 +86,7 @@ export const POSTS: PostMeta[] = [
     review: "Low",
     published: true,
     date: PUBLISHED,
+    updated: EXPANDED,
     service: "/industries/dental/",
     related: ["how-to-choose-rcm-partner", "revenue-cycle-kpis", "rcm-for-dsos-multi-location-groups"],
   },
@@ -96,6 +103,7 @@ export const POSTS: PostMeta[] = [
     review: "High",
     published: true,
     date: PUBLISHED,
+    updated: EXPANDED,
     service: "/services/ar-management/",
     related: ["era-eft-payment-posting-explained", "dental-claim-denial-reasons", "rcm-for-dsos-multi-location-groups"],
   },
@@ -112,6 +120,7 @@ export const POSTS: PostMeta[] = [
     review: "High",
     published: true,
     date: PUBLISHED,
+    updated: EXPANDED,
     service: "/services/denial-management/",
     related: ["dental-claim-denial-reasons", "prior-authorization-guide", "era-eft-payment-posting-explained"],
   },
@@ -128,6 +137,7 @@ export const POSTS: PostMeta[] = [
     review: "Low",
     published: true,
     date: PUBLISHED,
+    updated: EXPANDED,
     service: "/technology/",
     related: ["dental-insurance-verification-checklist", "how-to-choose-rcm-partner", "in-house-vs-outsourced-dental-billing"],
   },
@@ -144,6 +154,7 @@ export const POSTS: PostMeta[] = [
     review: "High",
     published: true,
     date: PUBLISHED,
+    updated: EXPANDED,
     service: "/services/dental-coding/",
     related: ["dental-claim-denial-reasons", "cpt-icd-10-hcpcs-cdt-explained", "dental-insurance-verification-checklist"],
   },
@@ -160,6 +171,7 @@ export const POSTS: PostMeta[] = [
     review: "Medium",
     published: true,
     date: PUBLISHED,
+    updated: EXPANDED,
     service: "/services/prior-authorization/",
     related: ["dental-insurance-verification-checklist", "how-to-appeal-denied-claim", "dental-claim-denial-reasons"],
   },
@@ -176,6 +188,7 @@ export const POSTS: PostMeta[] = [
     review: "High",
     published: true,
     date: PUBLISHED,
+    updated: EXPANDED,
     service: "/services/medical-coding/",
     related: ["cdt-coding-mistakes", "prior-authorization-guide", "how-to-appeal-denied-claim"],
   },
@@ -192,6 +205,7 @@ export const POSTS: PostMeta[] = [
     review: "Low",
     published: true,
     date: PUBLISHED,
+    updated: EXPANDED,
     service: "/industries/dso/",
     related: ["revenue-cycle-kpis", "how-to-choose-rcm-partner", "in-house-vs-outsourced-dental-billing"],
   },
@@ -208,6 +222,7 @@ export const POSTS: PostMeta[] = [
     review: "Medium",
     published: true,
     date: PUBLISHED,
+    updated: EXPANDED,
     service: "/services/payment-posting/",
     related: ["how-to-appeal-denied-claim", "revenue-cycle-kpis", "dental-claim-denial-reasons"],
   },

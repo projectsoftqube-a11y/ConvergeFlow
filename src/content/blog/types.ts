@@ -25,6 +25,12 @@ export type PostMeta = {
   published: boolean;
   /** ISO date shown on the post and used as datePublished; null while unpublished. */
   date: string | null;
+  /** ISO date of the last genuine revision (dateModified, sitemap lastmod); omit when never revised. */
+  updated?: string;
+  /** Slug of the author in src/content/site/people.ts; without one the byline reads "the ConvergeFlow team". */
+  author?: string;
+  /** Slug of the reviewer (a credentialed person) in people.ts, for reviewedBy. */
+  reviewer?: string;
   /** The service or audience page the post leads to. */
   service: string;
   /** Related posts, by slug, in order of preference. */
@@ -32,7 +38,12 @@ export type PostMeta = {
 };
 
 /** Inline text keeps the site's markup: **bold** and [label](/route/). */
-export type Block = { kind: "p"; text: string } | { kind: "ul"; items: string[] } | { kind: "ol"; items: string[] } | { kind: "table"; head: string[]; rows: string[][] };
+export type Block =
+  | { kind: "p"; text: string }
+  | { kind: "h3"; text: string; id: string }
+  | { kind: "ul"; items: string[] }
+  | { kind: "ol"; items: string[] }
+  | { kind: "table"; head: string[]; rows: string[][] };
 
 export type ArticleSection = { id: string; title: string; blocks: Block[] };
 
@@ -40,6 +51,8 @@ export type ArticleSection = { id: string; title: string; blocks: Block[] };
 export type Article = {
   /** The "Quick answer" paragraph, without its label. */
   quick: string | null;
+  /** Paragraphs before the first section (a definition or summary), shown first. */
+  intro: Block[];
   sections: ArticleSection[];
   /** The "Frequently asked questions" section, as questions and answers. */
   faq: Faq[];

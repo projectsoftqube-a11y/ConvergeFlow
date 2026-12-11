@@ -590,3 +590,63 @@
     animation: none;
   }
 }
+
+/* ============================================ subheadings, byline, phone contents */
+.h3 {
+  margin-top: 2rem !important;
+  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--white);
+  scroll-margin-top: calc(var(--header-h) + 1.5rem);
+}
+
+.h3 + * {
+  margin-top: 0.75rem;
+}
+
+.meta a {
+  color: var(--mint);
+  text-decoration: underline;
+  text-decoration-color: rgba(143, 240, 226, 0.35);
+  text-underline-offset: 3px;
+}
+
+/* "On this page" on phones and tablets: a collapsible list above the article (action plan U7) */
+.tocMobile {
+  border: 1px solid var(--stroke-2);
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.tocMobile summary {
+  padding: 1rem 1.25rem;
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.tocMobile ol {
+  display: grid;
+  gap: 0.125rem;
+  padding: 0 1.25rem 1rem;
+}
+
+.tocMobile a {
+  display: block;
+  padding: 0.375rem 0;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--text-2);
+}
+
+@media (min-width: 1100px) {
+  .tocMobile {
+    display: none;
+  }
+}

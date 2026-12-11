@@ -1,0 +1,70 @@
+.section {
+  position: relative;
+  border-top: 1px solid var(--stroke);
+}
+
+.layout {
+  display: grid;
+  gap: 2rem;
+}
+
+:global(.container).layout {
+  width: min(90%, 82rem);
+  max-width: none;
+}
+
+@media (min-width: 1100px) {
+  .layout {
+    grid-template-columns: minmax(16rem, 22rem) minmax(0, 46rem);
+    column-gap: clamp(3rem, 1rem + 3vw, 5rem);
+    align-items: start;
+  }
+
+  .head {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+  }
+}
+
+.head :global(.site-head) {
+  margin-bottom: 0;
+}
+
+.head :global(.site-title) {
+  font-size: clamp(2rem, 1.2rem + 2.4vw, 3.25rem);
+}
+
+.toc {
+  margin-top: var(--space-6);
+}
+
+@media (max-width: 1099.98px) {
+  .toc {
+    display: none;
+  }
+}
+
+.toc ol {
+  display: grid;
+  gap: 0.125rem;
+  padding-left: 0.875rem;
+  border-left: 1px solid var(--stroke-2);
+}
+
+.toc a {
+  display: block;
+  padding: 0.375rem 0;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--text-2);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.toc a:hover {
+  color: var(--mint);
+}
+
+/* the first heading of the article column needs no top margin */
+.body > h2:first-child {
+  margin-top: 0 !important;
+}

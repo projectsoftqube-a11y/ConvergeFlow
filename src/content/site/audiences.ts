@@ -5,6 +5,10 @@
  * reporting and specialty scope are agreed during scoping.
  */
 import type { SitePage } from "./types";
+// In-depth sections (SEO action plan X1/X2), written as Markdown in src/content/longform/.
+import dentalDepth, { heading as dentalHeading } from "@/content/longform/industries/dental";
+import dsoDepth, { heading as dsoHeading } from "@/content/longform/industries/dso";
+import medicalDepth, { heading as medicalHeading } from "@/content/longform/industries/medical";
 
 const DEMO = { label: "Request a Demo", href: "/demo/" };
 
@@ -15,14 +19,14 @@ export const AUDIENCE_PAGES: SitePage[] = [
     label: "Dental practices",
     group: "audiences",
     seo: {
-      title: "Managed Dental Billing & Coding Services | ConvergeFlow",
+      title: "Dental Billing & Coding Services for US Practices",
       description:
         "Dental billing, fully managed: benefits verified before treatment, CDT codes matched to the chart and balances resolved with a named owner.",
     },
     hero: {
       eyebrow: "Dental coding & billing",
-      title: "Dental billing, fully managed.",
-      accent: "From the chair to a closed account.",
+      title: "Dental billing for US practices,",
+      accent: "fully managed.",
       lead: "ConvergeFlow handles verification, CDT coding, claims, payments and follow-up for US dental practices, so your team can focus on patients.",
       actions: [DEMO, { label: "See brochures", href: "/resources/" }],
       visual: {
@@ -116,13 +120,14 @@ export const AUDIENCE_PAGES: SitePage[] = [
           items: ["Coding review and claim preparation", "Submission monitoring and payment posting", "Denials, A/R and patient balances", "Daily queues and weekly reviews"],
         },
       },
+      { kind: "longform", id: "in-depth", ...dentalHeading, markdown: dentalDepth },
     ],
     faq: [
       {
         q: "Is this a software subscription or a service?",
         a: "A fully managed service. Our specialists own the agreed work across verification, coding, claims, payments and follow-up; workflow technology supports them.",
       },
-      { q: "Do you work with OpenDental?", a: "Yes. We start with OpenDental practices. How results reach your team is confirmed with you during setup. Other systems are confirmed during scoping." },
+      { q: "Do you work with Open Dental?", a: "Yes. We start with [Open Dental](/open-dental-billing-services/) practices. How results reach your team is confirmed with you during setup. Other systems are confirmed during scoping." },
       { q: "Do you handle orthodontic and periodontic billing?", a: "Yes, as specialty workflows within your agreed scope: lifetime limits, age rules and installment billing for orthodontics; clinical evidence and history for periodontics and prosthodontics." },
       { q: "Will you guarantee our collections?", a: "No. Targets are set from your baseline and agreed scope, and final payment always depends on payer adjudication." },
     ],
@@ -140,13 +145,13 @@ export const AUDIENCE_PAGES: SitePage[] = [
     label: "DSOs & groups",
     group: "audiences",
     seo: {
-      title: "RCM for DSOs & Group Dental Practices | ConvergeFlow",
+      title: "DSO Revenue Cycle Management for US Dental Groups",
       description:
         "Managed revenue cycle work for DSOs and group practices, with location and central responsibilities, escalation and reporting agreed up front.",
     },
     hero: {
       eyebrow: "DSOs & group practices",
-      title: "Revenue cycle support for DSOs and groups,",
+      title: "Revenue cycle management for US DSOs and groups,",
       accent: "agreed location by location.",
       lead: "One team, one report, every location. Groups often split revenue cycle work between locations and a central team; we agree which work sits where, who escalates to whom and how we report, before the work starts.",
       actions: [DEMO, { label: "Dental billing scope", href: "/industries/dental/" }],
@@ -194,7 +199,7 @@ export const AUDIENCE_PAGES: SitePage[] = [
           { icon: "building", title: "Location context", body: "Providers, service locations and payer mix for each practice in scope." },
           { icon: "chart", title: "Reporting requirements", body: "Which measures your group reviews, and at what level, defined with you." },
           { icon: "lock", title: "Access boundaries", body: "Who can see which locations and evidence, agreed before access is granted." },
-          { icon: "link", title: "Systems", body: "Practice systems confirmed location by location, starting with OpenDental." },
+          { icon: "link", title: "Systems", body: "Practice systems confirmed location by location, starting with Open Dental." },
         ],
       },
       {
@@ -214,6 +219,7 @@ export const AUDIENCE_PAGES: SitePage[] = [
         text: "Targets are set from your baseline and agreed scope.",
         accent: "No reimbursement outcome is guaranteed.",
       },
+      { kind: "longform", id: "in-depth", ...dsoHeading, markdown: dsoDepth },
     ],
     faq: [
       { q: "Can you report across all of our locations?", a: "Reporting is defined with you during scoping. Tell us which measures your group reviews and at what level, and we'll confirm what the service will provide." },
@@ -234,14 +240,14 @@ export const AUDIENCE_PAGES: SitePage[] = [
     label: "Medical practices",
     group: "audiences",
     seo: {
-      title: "Managed Medical Billing & Coding Services | ConvergeFlow",
+      title: "Medical Billing & Coding Services for US Practices",
       description:
         "Medical billing, fully managed: coverage verified before the visit, CPT, ICD-10 and HCPCS coding, charge entry, claims, payments and A/R follow-up.",
     },
     hero: {
       eyebrow: "Medical coding & billing",
-      title: "Medical billing, fully managed.",
-      accent: "From the visit to a reconciled account.",
+      title: "Medical billing for US practices,",
+      accent: "fully managed.",
       lead: "ConvergeFlow handles verification, CPT, ICD-10 and HCPCS coding, charge entry, claims, payments and follow-up for US medical practices and multi-location groups, so your team can focus on patients.",
       actions: [
         { label: "Get a free assessment", href: "/assessment/" },
@@ -368,11 +374,12 @@ export const AUDIENCE_PAGES: SitePage[] = [
         title: "Your systems,",
         accent: "your payers.",
         body: [
-          "Automated checks and write-back start with OpenDental. In other practice management and EHR systems, our specialists work through the user access your practice approves, so results still land where your staff look.",
+          "Automated checks and write-back start with Open Dental. In other practice management and EHR systems, our specialists work through the user access your practice approves, so results still land where your staff look.",
           "Your system, payer mix and specialty rules are confirmed before we agree scope. Hospital and inpatient workflows are not in scope; we'll tell you plainly what we can own.",
         ],
         points: ["Practice system and data access", "Payer mix and portals", "Specialty documentation rules", "Reporting measures"],
       },
+      { kind: "longform", id: "in-depth", ...medicalHeading, markdown: medicalDepth },
     ],
     faq: [
       { q: "Do you support my specialty?", a: "Specialty requirements are confirmed during scoping. Bring your specialty, payer mix and systems to a [free assessment](/assessment/) and we'll tell you what the service can own." },
@@ -381,7 +388,7 @@ export const AUDIENCE_PAGES: SitePage[] = [
       { q: "Do you work with hospitals?", a: "ConvergeFlow is built for dental and medical practices. If you're a hospital or health system, talk to us about scope before assuming a fit." },
       {
         q: "Which practice systems do you support for medical practices?",
-        a: "Automated checks and write-back start with OpenDental. In other practice management and EHR systems, our specialists work through the user access your practice approves; your system is confirmed during scoping.",
+        a: "Automated checks and write-back start with Open Dental. In other practice management and EHR systems, our specialists work through the user access your practice approves; your system is confirmed during scoping.",
       },
     ],
     cta: {

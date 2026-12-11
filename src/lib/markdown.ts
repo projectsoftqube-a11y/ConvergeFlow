@@ -55,6 +55,7 @@ export function parseArticle(md: string): Article {
     .filter((c) => c.length);
 
   let quick: string | null = null;
+  const intro: Block[] = [];
   const sections: ArticleSection[] = [];
   const faq: Faq[] = [];
   const helps: string[] = [];
@@ -76,6 +77,11 @@ export function parseArticle(md: string): Article {
       quick = lines.join(" ").replace(QUICK, "").trim();
       continue;
     }
+    // anything before the first section (a glossary definition, a legal summary) leads the article
+    if (!current) {
+      intro.push(block(lines));
+      continue;
+    }
     if (current?.title === FAQ_TITLE) {
       const item = faqOf(lines);
       if (item) {
@@ -87,11 +93,19 @@ export function parseArticle(md: string): Article {
       helps.push(lines.join(" ").trim());
       continue;
     }
+    if (current && first.startsWith("### ")) {
+      const text = first.slice(4).trim();
+      current.blocks.push({ kind: "h3", text, id: `${current.id}-${slugify(text)}` });
+      const rest = lines.slice(1);
+      if (rest.length) current.blocks.push(block(rest));
+      continue;
+    }
     if (current) current.blocks.push(block(lines));
   }
 
   return {
     quick,
+    intro,
     sections: sections.filter((s) => s.title !== FAQ_TITLE && s.title !== HELPS_TITLE),
     faq,
     helps,

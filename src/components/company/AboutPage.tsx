@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { Photo } from "@/components/ui/Photo";
 import { useRef, type CSSProperties, type PointerEvent as RPointerEvent } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { SmartLink } from "@/components/ui/SmartLink";
@@ -9,7 +9,8 @@ import { gsap } from "@/lib/gsap";
 import { onSiteReady } from "@/lib/siteReady";
 import { liveHref } from "@/content/navigation";
 import { getSitePage } from "@/content/site";
-import { CLINICAL_PARTNER, CONTACT, LEADERSHIP } from "@/content/site/company";
+import { CLINICAL_PARTNER, CONTACT } from "@/content/site/company";
+import { PEOPLE } from "@/content/site/people";
 import { STAGES } from "@/content/site/services";
 import type { IconName, Section, SitePage } from "@/content/site/types";
 import { Aurora } from "@/components/fx/Aurora";
@@ -179,7 +180,7 @@ function AboutHero({ page, roles }: { page: SitePage; roles: { title: string; ic
         <div className={`container ${styles.frameWrap}`} data-intro data-photo>
           <figure className={styles.frame} data-frame>
             <span className={styles.drift} data-drift>
-              <Image src={photo.src} alt={photo.alt} fill priority quality={85} sizes="(min-width: 1500px) 1440px, 92vw" />
+              <Photo src={photo.src} alt={photo.alt} fill priority quality={85} sizes="(min-width: 1500px) 1440px, 92vw" />
             </span>
             <span className={styles.frameShade} aria-hidden="true" />
             {note && (
@@ -284,7 +285,7 @@ function ServiceRole({ s }: { s: Of<"feature"> }) {
       </div>
       {s.photo && (
         <figure className={styles.band} data-band>
-          <Image src={s.photo.src} alt={s.photo.alt} fill quality={85} sizes="100vw" />
+          <Photo src={s.photo.src} alt={s.photo.alt} fill quality={85} sizes="100vw" />
           <span className={styles.bandShade} aria-hidden="true" />
           {s.photo.caption && (
             <figcaption className={styles.bandTag}>
@@ -354,7 +355,7 @@ function TeamBadges({ s }: { s: Of<"cards"> }) {
                   <span className={styles.pcardEdge} aria-hidden="true" />
                   {d && (
                     <div className={styles.pPhoto}>
-                      <Image src={d.photo} alt={d.alt} fill quality={85} sizes="(min-width: 1100px) 28vw, (min-width: 760px) 45vw, 92vw" />
+                      <Photo src={d.photo} alt={d.alt} fill quality={85} sizes="(min-width: 1100px) 28vw, (min-width: 760px) 45vw, 92vw" />
                       <span className={styles.pPhotoShade} aria-hidden="true" />
                       <span className={styles.pRole}>{stageRange(d.stages)}</span>
                     </div>
@@ -477,7 +478,7 @@ function PracticeTiles({ s }: { s: Of<"related"> }) {
               <li key={p.route} className={styles.tile}>
                 <SmartLink href={p.route} className={styles.tileLink}>
                   {/* described for crawlers; hidden from screen readers, which read the tile's own title */}
-                  {photo && <Image src={photo.src} alt={photo.alt} aria-hidden="true" fill quality={75} sizes="(min-width: 1000px) 40vw, 90vw" />}
+                  {photo && <Photo src={photo.src} alt={photo.alt} aria-hidden="true" fill quality={75} sizes="(min-width: 1000px) 40vw, 90vw" />}
                   <span className={styles.tileShade} aria-hidden="true" />
                   <span className={styles.tileNum} aria-hidden="true">
                     {pad(k + 1)}
@@ -517,9 +518,10 @@ const initials = (name: string) =>
  * business address once it is set. Nothing is shown for an empty slot.
  */
 function People({ s }: { s: Of<"people"> }) {
+  // the first contact, then the named team (src/content/site/people.ts) as it is approved for publication
   const people = [
-    { name: CONTACT.name, title: CONTACT.role, bio: "The first person practices talk to about scope, proposals and getting started.", photo: undefined as string | undefined, contact: true },
-    ...LEADERSHIP.filter((p) => p.name !== CONTACT.name).map((p) => ({ ...p, contact: false })),
+    { slug: "hari-patel", name: CONTACT.name, title: CONTACT.role, bio: "The first person practices talk to about scope, proposals and getting started.", credentials: [] as string[], linkedin: undefined as string | undefined, photo: undefined as string | undefined, contact: true },
+    ...PEOPLE.filter((p) => p.name !== CONTACT.name).map((p) => ({ ...p, contact: false })),
   ];
   return (
     <section id={s.id} className={`section ${styles.people}`}>
@@ -527,14 +529,25 @@ function People({ s }: { s: Of<"people"> }) {
         <SectionHead eyebrow={s.eyebrow} title={s.title} accent={s.accent} intro={s.intro} align="split" />
         <ul className={styles.peopleGrid} data-anim="stagger">
           {people.map((p) => (
-            <li key={p.name} className={styles.person}>
+            <li key={p.name} id={p.slug} className={styles.person}>
               <span className={styles.personFace} aria-hidden={p.photo ? undefined : true}>
-                {p.photo ? <Image src={p.photo} alt={p.name} fill sizes="72px" /> : initials(p.name)}
+                {p.photo ? <Photo src={p.photo} alt={p.name} fill sizes="72px" /> : initials(p.name)}
               </span>
               <div className={styles.personText}>
                 <h3 className={styles.personName}>{p.name}</h3>
-                <p className={styles.personTitle}>{p.title}</p>
+                <p className={styles.personTitle}>
+                  {p.title}
+                  {p.credentials.length > 0 && <span className={styles.personCreds}> · {p.credentials.join(", ")}</span>}
+                </p>
                 <p className={styles.personBio}>{p.bio}</p>
+                {p.linkedin && (
+                  <p className={styles.personLinks}>
+                    <a href={p.linkedin} target="_blank" rel="noopener">
+                      <Icon name="link" />
+                      LinkedIn<span className="visually-hidden"> profile for {p.name} (opens in a new tab)</span>
+                    </a>
+                  </p>
+                )}
                 {p.contact && (
                   <p className={styles.personLinks}>
                     <a href={`mailto:${CONTACT.email}`}>

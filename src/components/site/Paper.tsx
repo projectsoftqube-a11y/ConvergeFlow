@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { Photo as Picture } from "@/components/ui/Photo";
 import type { DocSpec, Photo } from "@/content/site/types";
 import styles from "./Paper.module.css";
 
@@ -130,7 +130,7 @@ export function Polaroid({ photo, tilt = -3, className = "", priority = false, s
   return (
     <figure className={`${styles.polaroid} ${className}`} style={{ ["--tilt" as string]: `${tilt * 0.4}deg` }} data-glow>
       <span className={styles.photo}>
-        <Image src={photo.src} alt={photo.alt} fill sizes={sizes} priority={priority} />
+        <Picture src={photo.src} alt={photo.alt} fill sizes={sizes} priority={priority} />
       </span>
       <span className={styles.sheen} aria-hidden="true" />
       {photo.caption && <figcaption className={styles.polaroidCaption}>{photo.caption}</figcaption>}

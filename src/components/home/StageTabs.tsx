@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { Photo } from "@/components/ui/Photo";
 import { useRef } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { SmartLink } from "@/components/ui/SmartLink";
@@ -105,7 +105,7 @@ export function StageTabs() {
                 <>
                   <span className={styles.media} aria-hidden="true">
                     <span className={styles.img} data-img>
-                      <Image src={photo.src} alt={photo.alt} fill quality={85} sizes="(min-width: 992px) 30rem, 85vw" style={{ objectPosition: photo.pos }} />
+                      <Photo src={photo.src} alt={photo.alt} fill quality={85} sizes="(min-width: 992px) 30rem, 85vw" style={{ objectPosition: photo.pos }} />
                     </span>
                   </span>
                   <span className={styles.top}>

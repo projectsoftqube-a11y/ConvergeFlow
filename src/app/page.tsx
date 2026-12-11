@@ -11,51 +11,24 @@ import { StageTabs } from "@/components/home/StageTabs";
 import { Why } from "@/components/home/Why";
 import { Timeline } from "@/components/home/Timeline";
 import { Dashboard } from "@/components/home/Dashboard";
-import { Audiences, ClientResults, OperatorBand, ResultsStrip, TrustBar } from "@/components/home/Proof";
+import { Audiences, ClientDescriptors, ClientResults, OperatorBand, ResultsStrip, TrustBar } from "@/components/home/Proof";
 import { SiteFaq } from "@/components/site/SiteFaq";
 import { Footer } from "@/components/layout/Footer";
-import { faqSchema, metadataFor } from "@/components/site/SitePage";
-import { CONTACT } from "@/content/site/company";
+import { metadataFor } from "@/components/site/SitePage";
+import { faqSchema, organizationNode, webPageNode, websiteNode } from "@/lib/schema";
 import { HOME_CTA, HOME_FAQ, HOME_META } from "@/content/site/home";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata = metadataFor(HOME_META, "/");
 
+/** Home carries the full organization (ProfessionalService) that every other page references by @id. */
 const schema = SITE_URL
   ? {
       "@context": "https://schema.org",
       "@graph": [
-        {
-          "@type": "Organization",
-          "@id": `${SITE_URL}/#organization`,
-          name: "ConvergeFlow",
-          url: `${SITE_URL}/`,
-          logo: `${SITE_URL}/assets/logos/convergeflow-dark.png`,
-          description:
-            "Managed revenue cycle management service for dental and medical practices: verification, coding, claims, payments and follow-up handled by specialists.",
-          areaServed: { "@type": "Country", name: "United States" },
-          // CF-015: add legalName and address once the legal entity and address are confirmed.
-          contactPoint: {
-            "@type": "ContactPoint",
-            contactType: "sales",
-            name: CONTACT.name,
-            email: CONTACT.email,
-            telephone: CONTACT.tel,
-            areaServed: "US",
-            availableLanguage: "en",
-          },
-        },
-        { "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: `${SITE_URL}/`, name: "ConvergeFlow", publisher: { "@id": `${SITE_URL}/#organization` }, inLanguage: "en-US" },
-        {
-          "@type": "WebPage",
-          "@id": `${SITE_URL}/#webpage`,
-          url: `${SITE_URL}/`,
-          name: HOME_META.title,
-          description: HOME_META.description,
-          isPartOf: { "@id": `${SITE_URL}/#website` },
-          about: { "@id": `${SITE_URL}/#organization` },
-          inLanguage: "en-US",
-        },
+        organizationNode(),
+        websiteNode(),
+        { ...webPageNode("/", HOME_META.title, HOME_META.description), breadcrumb: undefined },
         { "@id": `${SITE_URL}/#faq`, ...faqSchema(HOME_FAQ) },
       ],
     }
@@ -69,6 +42,7 @@ export default function HomePage() {
         <main id="main" tabIndex={-1}>
           <Hero />
           <TrustBar />
+          <ClientDescriptors />
           <Ticker />
           <Intro />
           <Audiences />

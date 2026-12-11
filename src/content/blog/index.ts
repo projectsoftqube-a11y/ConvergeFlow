@@ -23,7 +23,8 @@ export const getPost = (slug: string): PostMeta | undefined => POSTS.find((p) =>
 export const articleOf = (post: PostMeta) => parseArticle(BODIES[post.slug] ?? "");
 
 /** Minutes to read at about 220 words a minute, never less than one. */
-export const readingMinutes = (post: PostMeta) => Math.max(1, Math.round(articleOf(post).words / 220));
+export const readingMinutesOf = (words: number) => Math.max(1, Math.round(words / 220));
+export const readingMinutes = (post: PostMeta) => readingMinutesOf(articleOf(post).words);
 
 /** "2026-12-09" -> "December 9, 2026" (fixed locale and time zone, so every render agrees). */
 export const formatDate = (iso: string) =>

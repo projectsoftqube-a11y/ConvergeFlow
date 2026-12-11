@@ -1,0 +1,75 @@
+.wrap {
+  display: grid;
+  gap: 0.875rem;
+  margin-top: clamp(2.5rem, 2rem + 1.5vw, 3.5rem) !important;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1.125rem;
+  padding: 1.375rem;
+  border: 1px solid var(--stroke-2);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(160deg, rgba(17, 185, 168, 0.1), rgba(255, 255, 255, 0.015));
+}
+
+.face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border: 1px solid var(--stroke-glow);
+  border-radius: 50%;
+  background: linear-gradient(150deg, rgba(17, 185, 168, 0.4), rgba(17, 185, 168, 0.08));
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--white);
+}
+
+.face img {
+  object-fit: cover;
+}
+
+.text {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.role {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mint);
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: var(--white);
+}
+
+.name span {
+  font-size: 0.9375rem;
+  color: var(--text-2);
+}
+
+.title,
+.bio {
+  color: var(--text-2);
+}
+
+.linkedin {
+  justify-self: start;
+  margin-top: 0.25rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--mint);
+}

@@ -559,3 +559,49 @@
   background: var(--mint);
   box-shadow: 0 0 10px var(--mint);
 }
+
+/* the market line under the brand (action plan G3) */
+.market {
+  max-width: 30ch;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+/* trust row (action plan U8) */
+.trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  padding-block: var(--space-5);
+  border-top: 1px solid var(--stroke);
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.trust li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.trust svg {
+  width: 16px;
+  height: 16px;
+  color: var(--mint);
+}
+
+.trust a:hover {
+  color: var(--mint);
+}
+
+.legal {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.legal a:hover {
+  color: var(--mint);
+}

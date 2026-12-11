@@ -7,15 +7,24 @@ import { ButtonLink } from "@/components/ui/Button";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { useMotion } from "@/components/motion/useMotion";
 import { gsap } from "@/lib/gsap";
-import { AUDIENCE_LINKS, COMPANY_LINKS, DELIVERY_LINKS, DEMO_LINK, RESOURCE_LINKS, SERVICE_LINKS, liveHref, type NavLink } from "@/content/navigation";
+import { AUDIENCE_LINKS, COMPANY_LINKS, DELIVERY_LINKS, DEMO_LINK, LEGAL_LINKS, RESOURCE_LINKS, SERVICE_LINKS, liveHref, type NavLink } from "@/content/navigation";
 import { CONTACT } from "@/content/site/company";
-import type { Cta } from "@/content/site/types";
+import type { Cta, IconName } from "@/content/site/types";
 import { Icon } from "@/components/site/Icon";
 import { TitleText } from "@/components/site/Title";
 import { CopyrightYear } from "./CopyrightYear";
 import styles from "./Footer.module.css";
 
 const SOFTQUBES = { lead: "Designed and developed by", name: "Softqubes Technologies LLC", href: "https://softqubes.com/" };
+
+/** Trust row: the security practices stated on /technology/security/ (no certifications claimed). */
+const TRUST: { icon: IconName; text: string; href?: string }[] = [
+  { icon: "shield", text: "HIPAA business associate", href: "/technology/security/" },
+  { icon: "stamp", text: "BAA signed before any data is shared" },
+  { icon: "lock", text: "Encrypted in transit and at rest" },
+  { icon: "eye", text: "Role-based access and audit logs" },
+  { icon: "link", text: "Results written back to Open Dental" },
+];
 
 /** What happens after a demo request (from the FAQ: discuss workflow and scope, then a proposal). */
 const NEXT = [
@@ -154,6 +163,8 @@ export function Footer({ cta }: { cta?: Cta }) {
                 <p className={styles.intro}>
                   Your revenue cycle, <span className="accent-text">fully managed.</span>
                 </p>
+                {/* The market, in visible copy (action plan G3): the audience is US practices */}
+                <p className={styles.market}>Managed revenue cycle services for dental and medical practices across the United States.</p>
                 {/* The same contact block on every page (update note): named contact, email, US phone, hours, address */}
                 <address className={styles.contact}>
                   <b>
@@ -184,10 +195,29 @@ export function Footer({ cta }: { cta?: Cta }) {
               </div>
             </div>
 
+            {/* Trust row (action plan U8): the security practices stated on the Security page */}
+            <ul className={styles.trust} aria-label="How we protect practice data">
+              {TRUST.map((t) => (
+                <li key={t.text}>
+                  <Icon name={t.icon} />
+                  {t.href ? <SmartLink href={t.href}>{t.text}</SmartLink> : t.text}
+                </li>
+              ))}
+            </ul>
+
             <div className={styles.bottom}>
               <p>
                 © <CopyrightYear /> ConvergeFlow. All rights reserved.
               </p>
+              {LEGAL_LINKS.length > 0 && (
+                <p className={styles.legal}>
+                  {LEGAL_LINKS.map((l) => (
+                    <SmartLink key={l.href} href={l.href}>
+                      {l.label}
+                    </SmartLink>
+                  ))}
+                </p>
+              )}
               <p className={styles.credit}>
                 {SOFTQUBES.lead}{" "}
                 <a href={SOFTQUBES.href} target="_blank" rel="nofollow noopener">

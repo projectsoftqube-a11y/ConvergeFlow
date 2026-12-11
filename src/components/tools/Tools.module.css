@@ -1,0 +1,238 @@
+:global(.container).wrap {
+  width: min(90%, 82rem);
+  max-width: none;
+}
+
+.tool {
+  padding-top: clamp(1.5rem, 1rem + 2vw, 3rem);
+  border-top: 1px solid var(--stroke);
+}
+
+.calc {
+  display: grid;
+  gap: 1.25rem;
+}
+
+@media (min-width: 900px) {
+  .calc {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.inputs,
+.result {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1.25rem, 1rem + 1vw, 2rem);
+  border: 1px solid var(--stroke-2);
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(14, 30, 28, 0.95), rgba(6, 12, 12, 0.9));
+}
+
+.result {
+  position: sticky;
+  top: calc(var(--header-h) + 1.5rem);
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(143, 240, 226, 0.18), transparent 60%),
+    linear-gradient(180deg, rgba(14, 30, 28, 0.95), rgba(6, 12, 12, 0.9));
+}
+
+.group {
+  margin-top: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mint);
+}
+
+.field {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.field label {
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.inputWrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 0.875rem;
+  border: 1px solid var(--stroke-2);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-2);
+}
+
+.inputWrap:focus-within {
+  border-color: var(--mint);
+}
+
+.inputWrap input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  border: 0;
+  background: none;
+  font-size: 1rem;
+  color: var(--white);
+  outline: none;
+}
+
+.hint {
+  font-size: 0.8125rem;
+  color: var(--text-3);
+}
+
+.resultLabel {
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.resultValue {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 1.5rem + 2vw, 3.25rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--mint);
+  font-variant-numeric: tabular-nums;
+}
+
+.resultBand {
+  justify-self: start;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--stroke-glow);
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.resultNote {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.formula {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.formula b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* checklist gate */
+.gate {
+  display: grid;
+  gap: 1rem;
+  max-width: 40rem;
+  padding: clamp(1.25rem, 1rem + 1vw, 2rem);
+  border: 1px solid var(--stroke-2);
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(14, 30, 28, 0.95), rgba(6, 12, 12, 0.9));
+}
+
+.gate form {
+  display: grid;
+  gap: 1rem;
+}
+
+.error {
+  font-size: 0.875rem;
+  color: #ffb4a8;
+}
+
+.submit {
+  justify-self: start;
+  min-height: 48px;
+  padding: 0 1.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(140deg, var(--mint), var(--teal-500));
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: #03100e;
+}
+
+.submit[disabled] {
+  opacity: 0.6;
+}
+
+.notice {
+  font-size: 0.8125rem;
+  color: var(--text-3);
+}
+
+/* the printable checklist */
+.sheet {
+  display: grid;
+  gap: 1rem;
+  max-width: 52rem;
+  padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  border-radius: 20px;
+  background: #ffffff;
+  color: #10201e;
+}
+
+.sheet h2 {
+  font-size: 1.5rem;
+  color: #03100e;
+}
+
+.sheet table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.sheet th,
+.sheet td {
+  padding: 0.625rem 0.5rem;
+  border-bottom: 1px solid #d7e4e1;
+  text-align: left;
+  vertical-align: top;
+}
+
+.box {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid #10201e;
+  border-radius: 3px;
+}
+
+.print {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 1.25rem;
+  border: 1px solid #10201e;
+  border-radius: 999px;
+  background: none;
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: #10201e;
+}
+
+@media print {
+  .print {
+    display: none;
+  }
+}

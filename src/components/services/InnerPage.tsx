@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { Photo } from "@/components/ui/Photo";
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { SmartLink } from "@/components/ui/SmartLink";
@@ -18,6 +18,7 @@ import { PaperDoc } from "@/components/site/Paper";
 import { SiteSection } from "@/components/site/Sections";
 import { SectionHead } from "@/components/site/Title";
 import { ClientResults, ResultsStrip } from "@/components/home/Proof";
+import { LongformSection } from "@/components/content/Longform";
 import { WhoDoesWhat } from "./ServicesHub";
 import { FloodCards, LightSteps } from "./StagePage";
 import { AnatomyShowcase, BalanceShowcase, CadenceShowcase, StageStatement } from "./StageFeatures";
@@ -208,7 +209,7 @@ function AudienceHero({ page, group }: { page: SitePage; group: NavGroup }) {
 
       {photo && (
         <div className={styles.aPhoto} data-intro data-photo aria-hidden="true">
-          <Image src={photo.src} alt={photo.alt} fill priority quality={85} sizes="(min-width: 1100px) 50vw, 100vw" />
+          <Photo src={photo.src} alt={photo.alt} fill priority quality={85} sizes="(min-width: 1100px) 50vw, 100vw" />
           <span className={styles.aShade} />
           {photo.caption && <span className={styles.aTag}>{photo.caption}</span>}
         </div>
@@ -329,7 +330,7 @@ function TechBoard({ page }: { page: SitePage }) {
           {nodes.map(([k, val], i) => (
             <li key={k} className={styles.flowNode} data-proof>
               <span className={styles.flowIcon} aria-hidden="true">
-                {i === 1 ? <Image src={TECH_PHOTO.src} alt={TECH_PHOTO.alt} fill quality={75} sizes="56px" /> : <Icon name={FLOW_ICONS[i]} />}
+                {i === 1 ? <Photo src={TECH_PHOTO.src} alt={TECH_PHOTO.alt} fill quality={75} sizes="56px" /> : <Icon name={FLOW_ICONS[i]} />}
               </span>
               <span className={styles.flowText}>
                 <span className={styles.flowKey}>{k}</span>
@@ -473,7 +474,7 @@ function DeliveryHero({ page, group }: { page: SitePage; group: NavGroup | null 
                     </span>
                   </div>
                   <div className={styles.winBody}>
-                    <Image src={windowPhoto(page).src} alt={windowPhoto(page).alt} fill priority quality={85} sizes="(min-width: 1100px) 46vw, 100vw" />
+                    <Photo src={windowPhoto(page).src} alt={windowPhoto(page).alt} fill priority quality={85} sizes="(min-width: 1100px) 46vw, 100vw" />
                     <span className={styles.wShade} />
                   </div>
                 </div>
@@ -882,6 +883,8 @@ export function InnerPage({ page }: { page: SitePage }) {
             return <FeatureBlock key={k} s={s} />;
           case "record":
             return <RecordShowcase key={k} s={s} />;
+          case "longform":
+            return <LongformSection key={k} s={s} />;
           case "proof":
             return (
               <Fragment key={k}>

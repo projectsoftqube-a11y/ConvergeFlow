@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { Photo } from "@/components/ui/Photo";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { useMotion } from "@/components/motion/useMotion";
@@ -258,7 +258,7 @@ export function ProcessRail({ groups }: { groups: JourneyGroup[] }) {
                   const photo = HUB_RAIL_PHOTOS[i];
                   return (
                     <span key={s.href} className={styles.showPhoto} data-on={i === active || undefined}>
-                      <Image src={photo.src} alt={photo.alt} fill quality={85} sizes="(min-width: 1100px) 44vw, 1px" style={{ objectPosition: photo.pos }} />
+                      <Photo src={photo.src} alt={photo.alt} fill quality={85} sizes="(min-width: 1100px) 44vw, 1px" style={{ objectPosition: photo.pos }} />
                     </span>
                   );
                 })}

@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { Photo } from "@/components/ui/Photo";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { SmartLink } from "@/components/ui/SmartLink";
@@ -255,7 +255,7 @@ function ResourcesHero({ page }: { page: SitePage }) {
         <div className={styles.fan} data-fan>
           {DECK.map((p, i) => (
             <span key={p.src} className={styles.card} data-card data-a={i - (n - 1) / 2} data-cover={p.k === 0 || undefined} style={vars({ "--a": i - (n - 1) / 2 })}>
-              <Image src={p.src} alt={`${p.side < 0 ? "Revenue Cycle Management" : "Dental Coding & Billing"} brochure, page ${p.k + 1}: ${p.title}`} fill quality={85} sizes="(min-width: 1100px) 12rem, 7rem" priority={p.k < 2} />
+              <Photo src={p.src} alt={`${p.side < 0 ? "Revenue Cycle Management" : "Dental Coding & Billing"} brochure, page ${p.k + 1}: ${p.title}`} fill quality={85} sizes="(min-width: 1100px) 12rem, 7rem" priority={p.k < 2} />
             </span>
           ))}
         </div>
@@ -333,7 +333,7 @@ function PageReader({ id, title, pages, at, setAt }: { id: string; title: string
             </div>
           </header>
           <div className={styles.readerPage} key={at}>
-            <Image src={pages[at].src} alt={`Page ${at + 1} of the ${title}: ${pages[at].title}`} fill quality={85} sizes="(min-width: 900px) 52rem, 94vw" />
+            <Photo src={pages[at].src} alt={`Page ${at + 1} of the ${title}: ${pages[at].title}`} fill quality={85} sizes="(min-width: 900px) 52rem, 94vw" />
           </div>
         </div>
       )}
@@ -347,7 +347,7 @@ function PageReader({ id, title, pages, at, setAt }: { id: string; title: string
 function Face({ page, k, alt, side, open, sizes }: { page: Page; k: number; alt: string; side: "front" | "back"; open: (k: number) => void; sizes: string }) {
   return (
     <div className={`${styles.face} ${side === "back" ? styles.faceBack : ""}`} data-face={side}>
-      <Image src={page.src} alt={alt} fill quality={85} sizes={sizes} />
+      <Photo src={page.src} alt={alt} fill quality={85} sizes={sizes} />
       <span className={styles.shade} data-shade aria-hidden="true" />
       <button type="button" className={styles.faceBtn} tabIndex={-1} aria-hidden="true" onClick={() => open(k)}>
         <span>
@@ -662,7 +662,7 @@ function FoldShowcase({ item, b, index, kind }: { item: Download; b: Brochure; i
               {pages.map((p, k) => (
                 <li key={p.src} className={styles.swipeItem}>
                   <button type="button" className={styles.swipeOpen} onClick={() => setReading(k)} aria-label={`Read page ${k + 1}: ${p.title}`}>
-                    <Image src={p.src} alt={alt(k)} fill quality={85} sizes="(min-width: 900px) 22rem, 80vw" />
+                    <Photo src={p.src} alt={alt(k)} fill quality={85} sizes="(min-width: 900px) 22rem, 80vw" />
                     <span className={styles.swipeNum} aria-hidden="true">
                       {pad(k + 1)}
                     </span>

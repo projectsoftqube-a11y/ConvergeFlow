@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { Photo } from "@/components/ui/Photo";
 import { useRef, useState, type CSSProperties } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { useMotion } from "@/components/motion/useMotion";
@@ -404,7 +404,7 @@ function SignChecklist({ s }: { s: Of<"table"> }) {
         <SectionHead eyebrow={s.eyebrow} title={s.title} accent={s.accent} intro={s.intro} />
         <div className={styles.agreement} data-doc>
           <header className={styles.agreeHead}>
-            <Image src="/assets/logos/convergeflow-mark-onlight.png" alt="ConvergeFlow mark" aria-hidden="true" width={180} height={180} className={styles.agreeMark} />
+            <Photo src="/assets/logos/convergeflow-mark-onlight.png" alt="ConvergeFlow mark" aria-hidden="true" width={180} height={180} className={styles.agreeMark} />
             <span className={styles.agreeTitle}>Proposal checklist</span>
             <span className={styles.agreeTag}>{s.head[1]}</span>
           </header>

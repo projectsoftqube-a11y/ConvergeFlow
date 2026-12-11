@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { Photo } from "@/components/ui/Photo";
 import { useRef, useState, type CSSProperties } from "react";
 import { useMotion } from "@/components/motion/useMotion";
 import { gsap } from "@/lib/gsap";
@@ -219,7 +219,7 @@ function WhyHero({ page }: { page: SitePage }) {
               <header className={styles.paneHead}>
                 {photo ? (
                   <span className={styles.avatar}>
-                    <Image src={photo.src} alt={photo.alt} aria-hidden="true" fill quality={75} sizes="48px" />
+                    <Photo src={photo.src} alt={photo.alt} aria-hidden="true" fill quality={75} sizes="48px" />
                   </span>
                 ) : (
                   <span className={styles.paneIcon} aria-hidden="true">
@@ -314,7 +314,7 @@ function Reasons({ s }: { s: Of<"cards"> }) {
               <li key={item.title} className={styles.cell} data-cell={k} data-lead={lead || undefined} data-card {...(lead ? {} : flood)}>
                 {lead ? (
                   <>
-                    <Image src={LEAD_PHOTO} alt="Specialist working late at two monitors, following a claim through to a decision" aria-hidden="true" fill quality={85} sizes="(min-width: 1100px) 46vw, 92vw" className={styles.cellPhoto} />
+                    <Photo src={LEAD_PHOTO} alt="Specialist working late at two monitors, following a claim through to a decision" aria-hidden="true" fill quality={85} sizes="(min-width: 1100px) 46vw, 92vw" className={styles.cellPhoto} />
                     <span className={styles.cellShade} aria-hidden="true" />
                   </>
                 ) : (
@@ -336,7 +336,7 @@ function Reasons({ s }: { s: Of<"cards"> }) {
                     <p className={styles.link} aria-hidden="true">
                       <span>ConvergeFlow</span>
                       <i />
-                      <span>OpenDental</span>
+                      <span>Open Dental</span>
                     </p>
                   )}
                   {item.icon === "user" && (

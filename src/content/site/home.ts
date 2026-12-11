@@ -35,7 +35,7 @@ export const HOME_PATHS: { label: string; href: string; icon: "tooth" | "steth" 
  */
 export const HOME_TRUST: { icon: "users" | "link" | "lock" | "fileCheck"; text: string }[] = [
   { icon: "users", text: "Specialist-led managed service" },
-  { icon: "link", text: "Built into your PMS, starting with OpenDental" },
+  { icon: "link", text: "Built into your PMS, starting with Open Dental" },
   { icon: "lock", text: "Encrypted credentials and a full audit trail" },
   { icon: "fileCheck", text: "Evidence kept for every check" },
 ];
@@ -68,12 +68,18 @@ export const HOME_OPERATOR = {
  * every case study or quote needs the client's approval, before it goes here.
  */
 export const RESULTS: { value: string; label: string; source: string }[] = [];
-export const CASE_STUDIES: { client: string; practice: string; quote: string; person: string; role: string; outcomes: string[]; approved: boolean }[] = [];
+export const CASE_STUDIES: { client: string; practice: string; quote: string; person: string; role: string; photo?: string; outcomes: string[]; approved: boolean }[] = [];
+
+/**
+ * Anonymised client descriptors for the home page (action plan U9), e.g.
+ * "A 6-location DSO in Arizona". Shown only once three or more are approved.
+ */
+export const CLIENT_DESCRIPTORS: string[] = [];
 
 export const HOME_FAQ: Faq[] = [
   { q: "Is ConvergeFlow software or a service?", a: "A fully managed service. Our specialists own the agreed work, not just a dashboard, with workflow technology supporting them." },
   { q: "Which stages can you take on?", a: "Any of the eight, from registration to A/R and reporting. Scope is agreed with your practice before we start, and recorded so ownership is clear." },
-  { q: "Which systems do you work with?", a: "We start with OpenDental, so results land where your staff already look. Other practice systems are confirmed during scoping." },
+  { q: "Which systems do you work with?", a: "We start with Open Dental, so results land where your staff already look. Other practice systems are confirmed during scoping." },
   { q: "What does our practice stay responsible for?", a: "Clinical records and decisions, provider details, payer contracts, approved access and timely answers to clarification questions." },
   { q: "How do we get a proposal?", a: "Request a demo. We'll discuss your workflow and scope, then prepare a proposal based on the stages our team would own." },
   { q: "Do you guarantee payment?", a: "No. Automation supports staff review, and final payment always depends on payer adjudication. Targets are set from your baseline and agreed scope." },
@@ -146,7 +152,7 @@ export const HOME_HELIX = {
   eyebrow: "Fully managed service",
   title: "Our specialists own the work,",
   accent: "not just a dashboard.",
-  body: "One accountable team works the whole cycle, and results land where your staff already look, starting with OpenDental.",
+  body: "One accountable team works the whole cycle, and results land where your staff already look, starting with Open Dental.",
   word: "Fully managed",
   roles: [
     { icon: "shield", title: "Verification specialists", body: "Benefits checks, portal changes, MFA and exceptions resolved." },
@@ -168,7 +174,7 @@ export const HOME_STEPS = {
     },
     {
       title: "Access setup",
-      body: "Approved system access, payer connectivity, secure exchange and privacy arrangements, starting with OpenDental.",
+      body: "Approved system access, payer connectivity, secure exchange and privacy arrangements, starting with Open Dental.",
       card: { kicker: "Access", rows: ["Practice system · approved", "Payer portals · approved", "Secure exchange · set", "Credentials · secured"] },
     },
     {
@@ -203,7 +209,7 @@ export const HOME_WHY: { title: string; accent: string; intro: string; items: { 
   intro: "Dental and medical claims each fail for their own reasons. Our team works the whole cycle so those gaps get caught before the payer finds them.",
   items: [
     { art: "orbit", title: "Fully managed service", body: "AI agents do the portal work; our specialists own the outcome." },
-    { art: "window", title: "Built into your PMS", body: "Starting with OpenDental, results land where staff already look." },
+    { art: "window", title: "Built into your PMS", body: "Starting with Open Dental, results land where staff already look." },
     { art: "tooth", title: "Dental and medical coding", body: "CDT with tooth and surface detail; CPT, ICD-10 and HCPCS for medical claims." },
     { art: "chain", title: "Clear accountability", body: "Every handoff has a named owner and a documented status." },
     { art: "stack", title: "Evidence for every step", body: "Payer references, dates and submission proof retained." },

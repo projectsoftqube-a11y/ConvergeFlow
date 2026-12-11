@@ -19,15 +19,45 @@ export function splitHeadline(title: string): [string, string] {
 }
 
 /**
- * A post's hero: breadcrumbs, the audience, the headline (lead and accent as on
- * the other pages), the summary and the post's date and reading time. Unlike
- * the marketing heroes, the text is visible from the first paint (a reading
- * page should not wait for an intro); only the light behind it fades up, and
- * the headline settles in place, once the loading screen lifts.
+ * A post's (or long-form page's) hero: breadcrumbs, the eyebrow, the headline
+ * (lead and accent as on the other pages), the summary and the page's date,
+ * reading time and byline. Unlike the marketing heroes, the text is visible
+ * from the first paint (a reading page should not wait for an intro); only the
+ * light behind it fades up, and the headline settles in place, once the
+ * loading screen lifts.
  */
-export function PostHero({ title, audience, lead, date, dateLabel, minutes }: { title: string; audience: string; lead: string; date: string | null; dateLabel: string | null; minutes: number }) {
+export function PostHero({
+  title,
+  accent: accentProp,
+  audience,
+  lead,
+  crumbs = [
+    ["Home", "/"],
+    ["Resources", "/resources/"],
+    ["Articles", "/resources/#articles"],
+  ],
+  date = null,
+  dateLabel = null,
+  updated = null,
+  updatedLabel = null,
+  minutes,
+  byline = null,
+}: {
+  title: string;
+  accent?: string;
+  audience: string;
+  lead: string;
+  crumbs?: [string, string][];
+  date?: string | null;
+  dateLabel?: string | null;
+  updated?: string | null;
+  updatedLabel?: string | null;
+  minutes?: number;
+  /** A named author; without one the byline credits the team. Null hides the byline (non-article pages). */
+  byline?: { name: string; href: string } | null | false;
+}) {
   const ref = useRef<HTMLElement>(null);
-  const [head, accent] = splitHeadline(title);
+  const [head, accent] = accentProp ? [title, accentProp] : splitHeadline(title);
 
   useMotion(ref, ({ motion }) => {
     if (!motion) return;
@@ -49,20 +79,14 @@ export function PostHero({ title, audience, lead, date, dateLabel, minutes }: { 
       <div className={`container ${styles.wrap} ${styles.heroInner}`}>
         <nav className={styles.crumbs} aria-label="Breadcrumb">
           <ol>
-            <li>
-              <SmartLink href="/">Home</SmartLink>
-            </li>
-            <li>
-              <SmartLink href="/resources/">Resources</SmartLink>
-            </li>
-            <li>
-              <SmartLink href="/resources/#articles">Articles</SmartLink>
-            </li>
+            {crumbs.map(([label, href]) => (
+              <li key={href}>
+                <SmartLink href={href}>{label}</SmartLink>
+              </li>
+            ))}
           </ol>
         </nav>
-        <p className="eyebrow">
-          {audience}
-        </p>
+        <p className="eyebrow">{audience}</p>
         <h1 id="page-title" className={styles.title}>
           <span className={styles.line} data-line>
             {head}
@@ -73,22 +97,38 @@ export function PostHero({ title, audience, lead, date, dateLabel, minutes }: { 
             </span>
           )}
         </h1>
-        <p className={styles.lead}>
-          {lead}
-        </p>
+        <p className={styles.lead}>{lead}</p>
         <ul className={styles.meta}>
-          <li>
-            <Icon name="calendar" />
-            {date && dateLabel ? <time dateTime={date}>{dateLabel}</time> : "Draft, in specialist review"}
-          </li>
-          <li>
-            <Icon name="clock" />
-            {minutes} min read
-          </li>
-          <li>
-            <Icon name="users" />
-            By the ConvergeFlow team
-          </li>
+          {date && dateLabel && (
+            <li>
+              <Icon name="calendar" />
+              <time dateTime={date}>{dateLabel}</time>
+            </li>
+          )}
+          {updated && updatedLabel && (
+            <li>
+              <Icon name="refresh" />
+              Updated <time dateTime={updated}>{updatedLabel}</time>
+            </li>
+          )}
+          {minutes !== undefined && (
+            <li>
+              <Icon name="clock" />
+              {minutes} min read
+            </li>
+          )}
+          {byline !== false && (
+            <li>
+              <Icon name="users" />
+              {byline ? (
+                <>
+                  By <SmartLink href={byline.href}>{byline.name}</SmartLink>
+                </>
+              ) : (
+                "By the ConvergeFlow team"
+              )}
+            </li>
+          )}
         </ul>
       </div>
     </section>
