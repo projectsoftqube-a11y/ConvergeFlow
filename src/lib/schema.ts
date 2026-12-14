@@ -49,6 +49,15 @@ const KNOWS_ABOUT = [
 /** A short reference to the organization (the full node lives on the home page under the same @id). */
 export const orgRef = () => ({ "@type": ORG_TYPE, "@id": ORG_ID, name: "ConvergeFlow", url: `${SITE_URL}/` });
 
+/*
+ * Other unrelated businesses also trade as "ConvergeFlow" (December 2026), so
+ * the name never travels without its category: search engines and AI models
+ * use these fields to tell which ConvergeFlow this is (SEO open items, G7).
+ */
+const ALTERNATE_NAMES = ["ConvergeFlow RCM", "ConvergeFlow revenue cycle management"];
+const DISAMBIGUATION =
+  "ConvergeFlow at convergeflow.si: a managed revenue cycle management (RCM) service for dental and medical practices, DSOs and multi-location groups in the United States, covering insurance verification, dental and medical coding, claims, payment posting, denials and A/R follow-up.";
+
 /**
  * The full organization (S1). Facts not yet confirmed for publication (legal
  * name, address, founding date, staff count, price range, external profiles)
@@ -59,6 +68,8 @@ export function organizationNode() {
     "@type": ORG_TYPE,
     "@id": ORG_ID,
     name: "ConvergeFlow",
+    alternateName: ALTERNATE_NAMES,
+    disambiguatingDescription: DISAMBIGUATION,
     url: `${SITE_URL}/`,
     logo: imageObject("/assets/logos/convergeflow-light.png", 1024, 177, "ConvergeFlow"),
     image: imageObject(OG_IMAGE.url, OG_IMAGE.width, OG_IMAGE.height, OG_IMAGE.alt),
@@ -92,6 +103,8 @@ export const websiteNode = () => ({
   "@id": WEBSITE_ID,
   url: `${SITE_URL}/`,
   name: "ConvergeFlow",
+  alternateName: ALTERNATE_NAMES,
+  description: "Managed revenue cycle management for US dental and medical practices.",
   publisher: { "@id": ORG_ID },
   inLanguage: "en-US",
 });

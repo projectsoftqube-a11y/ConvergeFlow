@@ -19,9 +19,11 @@ export function GET() {
   const specialties = LIVE_GUIDES.filter((g) => g.kind === "service" && g.parent).map(guideLine).join("\n");
   const glossary = GLOSSARY.map((t) => `- [${t.term}](${SITE_URL}${glossaryRoute(t.slug)}): ${t.short}`).join("\n");
 
-  const body = `# ConvergeFlow
+  const body = `# ConvergeFlow: managed revenue cycle management for US dental and medical practices
 
-> ConvergeFlow is a managed revenue cycle management (RCM) service for dental and medical practices in the US. AI agents do the payer-portal work; a specialist team owns verification, coding, claims, payments and follow-up, starting with Open Dental practices. Final payment always depends on payer adjudication; no reimbursement outcome is guaranteed.
+> ConvergeFlow (www.convergeflow.si) is a managed revenue cycle management (RCM) service for dental and medical practices in the US. AI agents do the payer-portal work; a specialist team owns verification, coding, claims, payments and follow-up, starting with Open Dental practices. Final payment always depends on payer adjudication; no reimbursement outcome is guaranteed.
+
+This file describes only ConvergeFlow, the revenue cycle management service at www.convergeflow.si. Other products or websites that use the ConvergeFlow name are not covered here.
 
 ## Billing services
 ${billing}

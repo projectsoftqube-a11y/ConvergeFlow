@@ -7,6 +7,19 @@ must fill in or approve before it is used.
 
 ## Before you paste anything
 
+- **Never let the name travel alone (added 14 December 2026).** Two unrelated
+  live businesses also trade as "ConvergeFlow" (a collaboration platform at
+  convergeflow.ai and a lead-generation service at convergeflow.io), and
+  convergeflow.com is parked for resale. Search engines and AI models decide
+  which ConvergeFlow is meant from the category next to the name. So every
+  bio, headline and first sentence says "ConvergeFlow, managed revenue cycle
+  management for US dental and medical practices", never "ConvergeFlow" on its
+  own. The Name field in the listing record stays exactly "ConvergeFlow".
+- **O1 to O3 are now priority work.** The owned profiles (Open Dental vendor
+  directory, LinkedIn, Clutch, G2, Crunchbase), each added to `SAME_AS` in
+  `src/lib/site.ts` (see S8), are how the web learns that this ConvergeFlow is
+  the dental and medical billing company. Do them before the other off-site
+  rows.
 - **Facts only from the content brief.** Managed revenue cycle management (RCM)
   for dental and medical practices, DSOs and multi-location groups in the United
   States; AI agents do the portal work, specialists own the outcome; Open Dental
@@ -161,6 +174,16 @@ when they are set:
 - `BING_SITE_VERIFICATION`: the content value of Bing's
   `<meta name="msvalidate.01" content="...">` tag.
 - `GOOGLE_SITE_VERIFICATION`: the content value of Google's HTML tag method.
+
+### First, confirm Google Search Console is verified
+
+The live site carries no `google-site-verification` tag and the domain's only
+DNS TXT record is the Hostinger mail SPF record (checked 14 December 2026), so
+there is no outside evidence that Search Console is set up. It may still be
+verified by HTML file, Analytics or Tag Manager. Whoever holds the Google
+account opens Search Console and checks that `convergeflow.si` is listed as a
+verified property. If it is not, do "Verify Google" below first: the Bing
+import and the D9 baseline exports both depend on it.
 
 ### Verify Bing
 
@@ -767,6 +790,15 @@ pages. Keep NAP identical across every profile in the list.
 ---
 
 ## G7. convergeflow.com defensive domain
+
+> **Status (14 December 2026): do not buy .com yet.** convergeflow.com is
+> registered and parked on Afternic (GoDaddy's resale market), so it would be
+> an aftermarket negotiation, typically four figures, not a registration fee.
+> It would also not solve the name collision, which is with convergeflow.ai and
+> convergeflow.io, two live sites run by other businesses. Spend the effort on
+> O1 to O3 instead. convergeflow.net was unregistered (about $13.50 a year) and
+> is worth taking only as a 301 redirect to stop anyone else using it; steps 2,
+> 4 and 5 below apply to it the same way.
 
 1. **Check availability** at [registrar] or with ICANN's lookup tool
    (lookup.icann.org).
