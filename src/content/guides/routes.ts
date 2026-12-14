@@ -13,6 +13,7 @@ export const GUIDE_ROUTES: { route: string; label: string; draft?: boolean; grou
   { route: "/dental-billing-services/orthodontics/", label: "Orthodontic billing", group: "specialty" },
   { route: "/dental-billing-services/pediatric-dentistry/", label: "Pediatric dental billing", group: "specialty" },
   { route: "/dental-billing-services/periodontics-endodontics/", label: "Periodontic and endodontic billing", group: "specialty" },
+  { route: "/compare/", label: "Compare", draft: true, group: "compare" },
   { route: "/compare/eassist-alternative/", label: "eAssist alternative", draft: true, group: "compare" },
   { route: "/compare/dental-claim-support-vs-convergeflow/", label: "Dental Claim Support vs ConvergeFlow", draft: true, group: "compare" },
   { route: "/compare/medusind-alternative/", label: "Medusind alternative", draft: true, group: "compare" },

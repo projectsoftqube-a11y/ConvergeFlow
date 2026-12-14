@@ -8,7 +8,7 @@ import { Logo } from "@/components/ui/Logo";
 import { useMotion } from "@/components/motion/useMotion";
 import { getLenis } from "@/components/motion/SmoothScroll";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
-import { onSiteReady } from "@/lib/siteReady";
+import { playIntro } from "@/lib/intro";
 import { liveHref, navGroupFor } from "@/content/navigation";
 import { getSitePage } from "@/content/site";
 import { BROCHURES, brochureFor, type Brochure } from "@/content/site/brochures";
@@ -204,7 +204,7 @@ function ResourcesHero({ page }: { page: SitePage }) {
       };
       root.addEventListener("pointermove", onMove);
     }
-    const cancel = onSiteReady(() => tl.play());
+    const cancel = playIntro(tl);
     return () => {
       cancel();
       if (onMove) root.removeEventListener("pointermove", onMove);

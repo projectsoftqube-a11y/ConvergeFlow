@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SitePage, metadataFor } from "@/components/site/SitePage";
@@ -29,19 +28,14 @@ export async function generateMetadata({ params }: PageProps<"/[...slug]">): Pro
 }
 
 /*
- * Listed paths are fully prerendered. With Partial Prefetching on, params are
- * awaited inside <Suspense> so navigation stays instant; unlisted paths are
- * rendered on request and rejected with notFound().
+ * Every listed path is fully prerendered with its content in the first HTML.
+ * params are awaited outside any <Suspense>: inside one, the content arrived
+ * after an empty fallback and was only swapped in once its stylesheets had
+ * loaded, which held Largest Contentful Paint back by about two seconds on
+ * mobile (SEO verification, D4a). Unlisted paths are rendered on request and
+ * rejected with notFound().
  */
-export default function Page({ params }: PageProps<"/[...slug]">) {
-  return (
-    <Suspense fallback={<div style={{ minHeight: "100vh", background: "var(--navy-900)" }} />}>
-      <ResolvedPage params={params} />
-    </Suspense>
-  );
-}
-
-async function ResolvedPage({ params }: Pick<PageProps<"/[...slug]">, "params">) {
+export default async function Page({ params }: PageProps<"/[...slug]">) {
   const { slug } = await params;
   const route = routeFromSlug(slug);
   const guide = getGuide(route);

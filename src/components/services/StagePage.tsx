@@ -6,7 +6,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { useMotion } from "@/components/motion/useMotion";
 import { gsap } from "@/lib/gsap";
-import { onSiteReady } from "@/lib/siteReady";
+import { playIntro } from "@/lib/intro";
 import { liveHref } from "@/content/navigation";
 import { JOURNEY, STAGES, stageIndexOf } from "@/content/site/services";
 import { STAGE_PHOTOS, VARIANT_PHOTOS } from "@/content/site/stagePhotos";
@@ -92,7 +92,7 @@ function StageHero({ page, i }: { page: SitePage; i: number }) {
       };
       root.addEventListener("pointermove", onMove);
     }
-    const cancel = onSiteReady(() => tl.play());
+    const cancel = playIntro(tl);
     return () => {
       cancel();
       if (onMove) root.removeEventListener("pointermove", onMove);

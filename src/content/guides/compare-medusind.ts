@@ -13,6 +13,7 @@ const page: GuidePage = {
   route: "/compare/medusind-alternative/",
   label: "Medusind alternative",
   kind: "compare",
+  parent: "/compare/",
   draft: true,
   seo: {
     title: "Medusind Alternative for Dental and Medical | ConvergeFlow",

@@ -15,10 +15,18 @@ const GLOSSARY_UPDATED = "2026-12-11";
  * last changed (never the build date): site pages, published posts, the
  * long-form billing pages, the glossary and the free tools. Drafts and held
  * posts are left out. Empty until the site origin is known.
+ *
+ * Each URL also lists itself as its en-US and x-default alternate (action plan
+ * G1). The pages carry the same hreflang links in their <head>; the sitemap is
+ * the second method Google documents, so the US targeting survives even if one
+ * of them is missed.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   if (!SITE_URL) return [];
-  const entry = (route: string, lastModified: string) => ({ url: `${SITE_URL}${route}`, lastModified });
+  const entry = (route: string, lastModified: string) => {
+    const url = `${SITE_URL}${route}`;
+    return { url, lastModified, alternates: { languages: { "en-US": url, "x-default": url } } };
+  };
   return [
     ...["/", ...LIVE_PAGES.map((p) => p.route)].map((route) => entry(route, updatedFor(route))),
     ...LIVE_GUIDES.map((g) => entry(g.route, g.updated)),

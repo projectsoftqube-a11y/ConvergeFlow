@@ -36,13 +36,19 @@ function guideSchema(g: Guide, faq: ReturnType<typeof parseArticle>["faq"]) {
   return { "@context": "https://schema.org", "@graph": graph };
 }
 
-/** A card for any internal route: a site page, a long-form page or a post. */
-function cardForRoute(route: string): CardItem | null {
+/**
+ * A card for any internal route: a site page, a long-form page or a post. A
+ * draft is only shown from another draft, so the comparison set links to
+ * itself while live pages never point at an unpublished page.
+ */
+function cardForRoute(route: string, fromDraft = false): CardItem | null {
   const site = serviceCard(route);
   if (site) return site;
   const guide = getGuide(route);
-  if (guide && !guide.draft)
-    return { href: guide.route, title: guide.label, body: guide.seo.description, tag: guide.parent ? "Specialty" : "Service", icon: "layers", go: "Read more" };
+  if (guide && (!guide.draft || fromDraft)) {
+    const tag = guide.kind === "compare" ? "Comparison" : guide.parent ? "Specialty" : "Service";
+    return { href: guide.route, title: guide.label, body: guide.seo.description, tag, icon: "layers", go: "Read more" };
+  }
   const post = route.startsWith("/resources/") ? getPost(route.split("/").filter(Boolean)[1] ?? "") : undefined;
   if (post?.published) return cardFor(post);
   return null;
@@ -54,7 +60,7 @@ function cardForRoute(route: string): CardItem | null {
  */
 export function GuidePage({ guide }: { guide: Guide }) {
   const article = parseArticle(guide.body);
-  const related = guide.related.map((r) => cardForRoute(r)).filter((c): c is CardItem => Boolean(c));
+  const related = guide.related.map((r) => cardForRoute(r, guide.draft)).filter((c): c is CardItem => Boolean(c));
   const railPage = guide.related.map((r) => getSitePage(r)).find(Boolean);
   const crumbs: [string, string][] = [["Home", "/"], ...trailOf(guide)];
   return (

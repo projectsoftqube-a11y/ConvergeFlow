@@ -13,6 +13,8 @@ import { Timeline } from "@/components/home/Timeline";
 import { Dashboard } from "@/components/home/Dashboard";
 import { Audiences, ClientDescriptors, ClientResults, OperatorBand, ResultsStrip, TrustBar } from "@/components/home/Proof";
 import { SiteFaq } from "@/components/site/SiteFaq";
+import { LongformSection } from "@/components/content/Longform";
+import homeDepth, { heading as homeDepthHeading } from "@/content/longform/home";
 import { Footer } from "@/components/layout/Footer";
 import { metadataFor } from "@/components/site/SitePage";
 import { faqSchema, organizationNode, webPageNode, websiteNode } from "@/lib/schema";
@@ -57,6 +59,8 @@ export default function HomePage() {
           <Timeline />
           <Dashboard />
           <ClientResults />
+          {/* In-depth summary of the billing pages, linking down to each (SEO verification X11). */}
+          <LongformSection s={{ kind: "longform", id: "in-depth", ...homeDepthHeading, markdown: homeDepth }} />
           <SiteFaq items={HOME_FAQ} />
         </main>
         <Footer cta={HOME_CTA} />

@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Google_Sans, Plus_Jakarta_Sans } from "next/font/google";
 import { Header } from "@/components/layout/Header";
-import { Preloader } from "@/components/layout/Preloader";
 import { BackToTop } from "@/components/layout/BackToTop";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { HOME_META } from "@/content/site/home";
@@ -45,11 +44,8 @@ export const metadata: Metadata = {
     : {}),
 };
 
-/**
- * Runs before first paint: flags JS so hero intro elements can start hidden,
- * and reveals them anyway if the motion layer has not booted within 3.5s.
- */
-const bootScript = `(function(){var d=document.documentElement;d.classList.add('js');setTimeout(function(){if(!window.__cfMotion)d.classList.add('motion-failsafe')},3500)})();`;
+/** Runs before first paint: flags JS for the hero copy's first-paint rise (globals.css). */
+const bootScript = `document.documentElement.classList.add('js');`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
@@ -61,7 +57,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <a className="skip-link" href="#main">
           Skip to content
         </a>
-        <Preloader />
         <SmoothScroll />
         <Header />
         {/* Each page renders its own <main id="main"> and footer (the footer carries the page's call to action). */}

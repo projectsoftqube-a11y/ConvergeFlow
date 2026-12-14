@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { useMotion } from "@/components/motion/useMotion";
 import { gsap } from "@/lib/gsap";
-import { onSiteReady } from "@/lib/siteReady";
+import { playIntro } from "@/lib/intro";
 import { DEMO_LINK, LOGIN_LABEL, LOGIN_URL } from "@/content/navigation";
 import { CONTACT } from "@/content/site/company";
 import type { IconName, Section, SitePage } from "@/content/site/types";
@@ -120,7 +120,7 @@ function ContactHero({ page }: { page: SitePage }) {
       { opacity: 0, y: 20, duration: 1, clearProps: "opacity,transform" },
       1.3,
     );
-    return onSiteReady(() => tl.play());
+    return playIntro(tl);
   });
 
   return (

@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { useMotion } from "@/components/motion/useMotion";
 import { gsap } from "@/lib/gsap";
-import { onSiteReady } from "@/lib/siteReady";
+import { playIntro } from "@/lib/intro";
 import { liveHref } from "@/content/navigation";
 import type { Hero, Section, SitePage } from "@/content/site/types";
 import { Aurora } from "@/components/fx/Aurora";
@@ -40,7 +40,7 @@ function HubHero({ hero }: { hero: Hero }) {
       .from(root.querySelector("[data-eyebrow]"), { opacity: 0, y: -12, filter: "blur(8px)", duration: 1, clearProps: "filter,transform" }, 0.15)
       .from(root.querySelectorAll("[data-line]"), { opacity: 0, yPercent: 35, filter: "blur(18px)", duration: 1.6, stagger: 0.16, ease: "expo.out", clearProps: "filter,transform" }, 0.3)
       .from(root.querySelectorAll("[data-rise]"), { opacity: 0, y: 26, filter: "blur(10px)", duration: 1.2, stagger: 0.1, clearProps: "filter,transform" }, 0.95);
-    return onSiteReady(() => tl.play());
+    return playIntro(tl);
   });
 
   return (

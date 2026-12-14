@@ -8,14 +8,17 @@
  *
  *   node scripts/resize-images.mjs
  *
- * Copies go to a `w/` folder beside the originals, named <name>-<width>.webp
- * and <name>-<width>.avif. Existing copies newer than their original are
- * skipped. The script warns about any copy over 150 KB (action plan D2).
+ * The full-size photo and brochure originals live in assets-src/, outside
+ * public/, so they are never served (action plan D2a); their copies go to a
+ * `w/` folder under public/assets/, named <name>-<width>.webp and
+ * <name>-<width>.avif. The logo copies go to public/assets/logos/w/ (the PNGs
+ * stay public for schema and email). Existing copies newer than their original
+ * are skipped. The script warns about any copy over 150 KB (action plan D2).
  * Uses sharp, which Next.js installs with itself.
  *
- * Copies are cached by browsers for a year (next.config.ts), so never replace
- * a photo in place under the same name: add it under a new name, or move the
- * set to a new folder version (photos/v3/) as was done for v2.
+ * Browsers cache the copies for a day and refresh them in the background
+ * (next.config.ts), so a photo replaced under the same name reaches visitors
+ * within a day or so.
  */
 import { mkdir, readdir, stat } from "node:fs/promises";
 import { join, parse } from "node:path";
@@ -23,19 +26,18 @@ import sharp from "sharp";
 
 /** Keep in step with SETS in src/lib/imageLoader.ts. */
 const SETS = [
-  { dir: "public/assets/photos/v2", widths: [640, 1080, 1920], avifQuality: 50 },
+  { dir: "assets-src/photos/v2", out: "public/assets/photos/v2/w", widths: [640, 1080, 1920], avifQuality: 50 },
   // brochure pages carry small text, so they keep a 1600px copy and a higher AVIF quality
-  { dir: "public/assets/resources/v3", widths: [480, 960, 1600], avifQuality: 62 },
+  { dir: "assets-src/resources/v3", out: "public/assets/resources/v3/w", widths: [480, 960, 1600], avifQuality: 62 },
   // logos show at up to ~190px wide, so 400 and 600 cover 2x and 3x screens (the 1024px PNGs stay for schema and email)
-  { dir: "public/assets/logos", widths: [400, 600], avifQuality: 70 },
+  { dir: "public/assets/logos", out: "public/assets/logos/w", widths: [400, 600], avifQuality: 70 },
 ];
 
 const LIMIT = 150 * 1024;
 let made = 0;
 let kept = 0;
 const heavy = [];
-for (const { dir, widths, avifQuality } of SETS) {
-  const out = join(dir, "w");
+for (const { dir, out, widths, avifQuality } of SETS) {
   await mkdir(out, { recursive: true });
   const files = (await readdir(dir)).filter((f) => /\.(jpe?g|png)$/i.test(f));
   for (const file of files) {

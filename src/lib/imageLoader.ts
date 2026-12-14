@@ -5,9 +5,11 @@
  * allowance runs out on the Hobby plan, and then every image goes blank).
  * Photos and brochure pages have smaller WebP and AVIF copies made ahead of
  * time by scripts/resize-images.mjs; each image asks for the smallest copy at
- * least as wide as the space it fills, capped at the largest copy, so the
- * full-size originals (up to ~470 KB) are never sent (action plan D2). The
- * logos have small copies too (D3). Anything else is served as it is.
+ * least as wide as the space it fills, capped at the largest copy. The
+ * full-size originals (up to ~470 KB) live in assets-src/, outside public/, so
+ * they are never sent (action plan D2, D2a); a `src` such as
+ * /assets/photos/v2/<name>.jpg only names the set and the file. The logos have
+ * small copies too (D3). Anything else is served as it is.
  */
 
 /** Keep in step with SETS in scripts/resize-images.mjs. */

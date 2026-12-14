@@ -6,7 +6,7 @@
 export const DEFAULT_UPDATED = "2026-12-09";
 
 export const PAGE_UPDATED: Record<string, string> = {
-  "/": "2026-12-11",
+  "/": "2026-12-14",
   "/services/": "2026-12-11",
   "/services/patient-registration/": "2026-12-11",
   "/services/eligibility-verification/": "2026-12-11",

@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { useMotion } from "@/components/motion/useMotion";
 import { gsap } from "@/lib/gsap";
-import { onSiteReady } from "@/lib/siteReady";
+import { playIntro } from "@/lib/intro";
 import { Aurora } from "@/components/fx/Aurora";
 import { Icon } from "@/components/site/Icon";
 import styles from "./Post.module.css";
@@ -64,7 +64,7 @@ export function PostHero({
     const root = ref.current!;
     const tl = gsap.timeline({ defaults: { ease: "power3.out" }, paused: true });
     tl.from(root.querySelector("[data-aurora]"), { opacity: 0, scale: 1.15, duration: 2.4 }, 0).from(root.querySelectorAll("[data-line]"), { yPercent: 12, duration: 1.4, stagger: 0.12, ease: "expo.out", clearProps: "transform" }, 0.1);
-    return onSiteReady(() => tl.play());
+    return playIntro(tl);
   });
 
   return (

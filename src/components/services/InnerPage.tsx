@@ -6,7 +6,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { useMotion } from "@/components/motion/useMotion";
 import { gsap } from "@/lib/gsap";
-import { onSiteReady } from "@/lib/siteReady";
+import { playIntro } from "@/lib/intro";
 import { liveHref, navGroupFor, type NavGroup } from "@/content/navigation";
 import type { IconName, Section, SitePage } from "@/content/site/types";
 import { Rich } from "@/components/content/Rich";
@@ -147,7 +147,7 @@ export function useHeroIntro(ref: RefObject<HTMLElement | null>) {
       },
       1.3,
     );
-    return onSiteReady(() => tl.play());
+    return playIntro(tl);
   });
 }
 

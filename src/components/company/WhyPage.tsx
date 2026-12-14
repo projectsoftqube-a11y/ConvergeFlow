@@ -4,7 +4,7 @@ import { Photo } from "@/components/ui/Photo";
 import { useRef, useState, type CSSProperties } from "react";
 import { useMotion } from "@/components/motion/useMotion";
 import { gsap } from "@/lib/gsap";
-import { onSiteReady } from "@/lib/siteReady";
+import { playIntro } from "@/lib/intro";
 import type { IconName, Section, SitePage } from "@/content/site/types";
 import { Aurora } from "@/components/fx/Aurora";
 import { FloodLayer } from "@/components/fx/FloodLayer";
@@ -160,7 +160,7 @@ function WhyHero({ page }: { page: SitePage }) {
       },
       1.4,
     );
-    return onSiteReady(() => tl.play());
+    return playIntro(tl);
   });
 
   return (

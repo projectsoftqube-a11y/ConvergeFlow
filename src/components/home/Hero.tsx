@@ -6,7 +6,7 @@ import { SmartLink } from "@/components/ui/SmartLink";
 import { useMotion } from "@/components/motion/useMotion";
 import { getLenis } from "@/components/motion/SmoothScroll";
 import { gsap } from "@/lib/gsap";
-import { onSiteReady } from "@/lib/siteReady";
+import { playIntro } from "@/lib/intro";
 import { HOME_HERO, HOME_PATHS } from "@/content/site/home";
 import { Icon } from "@/components/site/Icon";
 import { Aurora } from "@/components/fx/Aurora";
@@ -58,7 +58,7 @@ export function Hero() {
       ease: "none",
       scrollTrigger: { trigger: root, start: "top top", end: "bottom top", scrub: 0.6 },
     });
-    return onSiteReady(() => tl.play());
+    return playIntro(tl);
   });
 
   // "Scroll to explore": glide to the content just below the hero, clear of the fixed header.

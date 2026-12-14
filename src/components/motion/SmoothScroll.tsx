@@ -81,9 +81,6 @@ export function SmoothScroll() {
     document.fonts?.ready.then(refresh);
     window.addEventListener("load", refresh, { once: true });
 
-    // Tell the pre-paint failsafe that the motion layer booted.
-    (window as Window & { __cfMotion?: boolean }).__cfMotion = true;
-
     return () => {
       reduceQuery.removeEventListener("change", onPreferenceChange);
       window.removeEventListener("load", refresh);

@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PostPage } from "@/components/blog/PostPage";
@@ -22,18 +21,11 @@ export async function generateMetadata({ params }: PageProps<"/resources/[slug]"
 }
 
 /*
- * As on the catch-all page: params are awaited inside <Suspense> so navigation
- * stays instant with Partial Prefetching; unknown slugs are rejected with notFound().
+ * As on the catch-all page: params are awaited outside <Suspense> so each
+ * listed article's content is in its first HTML, not swapped in after a
+ * fallback (SEO verification, D4a); unknown slugs are rejected with notFound().
  */
-export default function Page({ params }: PageProps<"/resources/[slug]">) {
-  return (
-    <Suspense fallback={<div style={{ minHeight: "100vh", background: "var(--navy-900)" }} />}>
-      <ResolvedPost params={params} />
-    </Suspense>
-  );
-}
-
-async function ResolvedPost({ params }: Pick<PageProps<"/resources/[slug]">, "params">) {
+export default async function Page({ params }: PageProps<"/resources/[slug]">) {
   const { slug } = await params;
   const post = getPost(slug);
   if (!post) notFound();

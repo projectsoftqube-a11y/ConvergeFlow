@@ -13,6 +13,7 @@ import oralSurgery from "./oral-surgery-billing";
 import orthodontics from "./orthodontic-billing";
 import pediatric from "./pediatric-dental-billing";
 import perioEndo from "./periodontics-endodontics-billing";
+import compareIndex from "./compare-index";
 import compareEassist from "./compare-eassist";
 import compareDcs from "./compare-dental-claim-support";
 import compareMedusind from "./compare-medusind";
@@ -31,6 +32,7 @@ export const GUIDES: GuidePage[] = [
   orthodontics,
   pediatric,
   perioEndo,
+  compareIndex,
   compareEassist,
   compareDcs,
   compareMedusind,

@@ -1,8 +1,10 @@
 /**
  * The two ConvergeFlow brochures as previews: each page rendered from the PDF
- * in /public/resources (1600px wide JPGs in /assets/resources/v3, in the logo
- * palette), with the page's own heading, the topics the brochure covers and
- * the file details.
+ * in /public/resources (1600px wide JPGs kept in assets-src/resources/v3 and
+ * served as sized copies from /assets/resources/v3/w, in the logo palette),
+ * with the page's own heading, the topics the brochure covers and the file
+ * details. The `src` paths below name the original; the image loader maps
+ * them to the copies.
  */
 export type Brochure = {
   /** The PDF this preview belongs to (matches the downloads section's href). */

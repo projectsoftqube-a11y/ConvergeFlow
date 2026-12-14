@@ -6,7 +6,7 @@ import { sendDemoRequest, type DemoResult } from "@/app/demo/actions";
 import { useMotion } from "@/components/motion/useMotion";
 import { gsap } from "@/lib/gsap";
 import { CONTROLS, FIELDS, TRAP_NAME, check, demoTopics, stagesFromQuery, type Field } from "@/lib/demoForm";
-import { onSiteReady } from "@/lib/siteReady";
+import { playIntro } from "@/lib/intro";
 import { CONTACT } from "@/content/site/company";
 import { DEMO_FORM, FORM_NOTICE } from "@/content/site/forms";
 import type { IconName, Section, SitePage } from "@/content/site/types";
@@ -408,7 +408,7 @@ export function RequestHero({ page, config }: { page: SitePage; config: WizardCo
     const root = ref.current!;
     const tl = gsap.timeline({ paused: true, defaults: { ease: "expo.out" } });
     tl.from(root.querySelector("[data-wizard]"), { opacity: 0, y: 80, rotateX: 12, duration: 1.7, clearProps: "opacity,transform" }, 0.7);
-    return onSiteReady(() => tl.play());
+    return playIntro(tl);
   });
 
   return (

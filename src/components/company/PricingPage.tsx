@@ -5,7 +5,7 @@ import { useRef, useState, type CSSProperties } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { useMotion } from "@/components/motion/useMotion";
 import { gsap } from "@/lib/gsap";
-import { onSiteReady } from "@/lib/siteReady";
+import { playIntro } from "@/lib/intro";
 import { JOURNEY, STAGES } from "@/content/site/services";
 import type { IconName, Section, SitePage } from "@/content/site/types";
 import { Aurora } from "@/components/fx/Aurora";
@@ -87,7 +87,7 @@ function PricingHero({ page, factors }: { page: SitePage; factors: Factor[] }) {
       };
       root.addEventListener("pointermove", onMove);
     }
-    const cancel = onSiteReady(() => tl.play());
+    const cancel = playIntro(tl);
     return () => {
       cancel();
       if (onMove) root.removeEventListener("pointermove", onMove);

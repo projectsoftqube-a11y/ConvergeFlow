@@ -11,6 +11,7 @@ const page: GuidePage = {
   route: "/compare/dental-claim-support-vs-convergeflow/",
   label: "Dental Claim Support vs ConvergeFlow",
   kind: "compare",
+  parent: "/compare/",
   draft: true,
   seo: {
     title: "Dental Claim Support vs ConvergeFlow: Side by Side",

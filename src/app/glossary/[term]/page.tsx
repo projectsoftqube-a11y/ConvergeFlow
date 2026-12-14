@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { GlossaryTermPage } from "@/components/glossary/Glossary";
@@ -18,16 +17,8 @@ export async function generateMetadata({ params }: PageProps<"/glossary/[term]">
   return metadataFor({ title: title.length <= 60 ? title : `${term.term}: Definition`, description: term.short }, glossaryRoute(term.slug));
 }
 
-/* As on the catch-all page: params are awaited inside <Suspense>; unknown terms are rejected with notFound(). */
-export default function Page({ params }: PageProps<"/glossary/[term]">) {
-  return (
-    <Suspense fallback={<div style={{ minHeight: "100vh", background: "var(--navy-900)" }} />}>
-      <ResolvedTerm params={params} />
-    </Suspense>
-  );
-}
-
-async function ResolvedTerm({ params }: Pick<PageProps<"/glossary/[term]">, "params">) {
+/* As on the catch-all page: params are awaited outside <Suspense> so the term is in the first HTML; unknown terms are rejected with notFound(). */
+export default async function Page({ params }: PageProps<"/glossary/[term]">) {
   const { term: slug } = await params;
   const term = getTerm(slug);
   if (!term) notFound();

@@ -14,6 +14,7 @@ const page: GuidePage = {
   route: "/compare/best-dental-billing-companies/",
   label: "Best dental billing companies",
   kind: "compare",
+  parent: "/compare/",
   draft: true,
   seo: {
     title: "Best Dental Billing Companies in 2026 | ConvergeFlow",

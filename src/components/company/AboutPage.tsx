@@ -6,7 +6,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { SmartLink } from "@/components/ui/SmartLink";
 import { useMotion } from "@/components/motion/useMotion";
 import { gsap } from "@/lib/gsap";
-import { onSiteReady } from "@/lib/siteReady";
+import { playIntro } from "@/lib/intro";
 import { liveHref } from "@/content/navigation";
 import { getSitePage } from "@/content/site";
 import { CLINICAL_PARTNER, CONTACT } from "@/content/site/company";
@@ -132,7 +132,7 @@ function AboutHero({ page, roles }: { page: SitePage; roles: { title: string; ic
           },
         },
       );
-    return onSiteReady(() => tl.play());
+    return playIntro(tl);
   });
 
   return (

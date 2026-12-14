@@ -60,6 +60,15 @@ ConvergeFlow is a managed revenue cycle management service for dental and medica
 
 ## G6. Google Business Profile
 
+> **Status: dropped, ineligible (SEO verification, 14 December 2026).** A
+> fully remote team has no compliant route to a profile, and a suspended
+> profile is a worse signal than none. The US geo signal comes instead from
+> hreflang (G1), the US address and legal entity in the footer and schema
+> once approved (B3), consistent name, address and phone on US directories
+> such as the Open Dental vendor listing, Clutch, G2 and Crunchbase (O1, O3),
+> and US backlinks (G8). The notes below are kept only in case the business
+> later meets clients in person at a staffed office.
+
 ### Eligibility first
 
 - Google only allows a Business Profile for a business that makes **in-person

@@ -8,17 +8,23 @@ type PhotoProps = Omit<ImageProps, "preload" | "placeholder" | "blurDataURL" | "
 
 /**
  * One srcset entry per file. The loader maps every Next width onto a few copies
- * (e.g. 750w, 828w and 1080w all give the 1080px copy); keeping each file once,
- * with the largest width that maps to it, picks the same file at every size.
+ * (e.g. 750w, 828w and 1080w all give the 1080px copy), so each file is listed
+ * once, described by its real width from its name (<name>-<width>.avif), never
+ * by a requested width it does not have (action plan D3a). Density (x)
+ * descriptors keep the largest density that maps to each file.
  */
 function compact(srcSet: string) {
-  const best = new Map<string, number>();
-  let unit = "w";
+  const best = new Map<string, string>();
   for (const [url, d] of srcSet.split(", ").map((e) => e.split(" "))) {
-    unit = d.slice(-1);
-    best.set(url, Math.max(best.get(url) ?? 0, parseFloat(d)));
+    if (d.endsWith("w")) {
+      const real = url.match(/-(\d+)\.(?:webp|avif)$/)?.[1];
+      best.set(url, `${real ?? parseFloat(d)}w`);
+    } else {
+      const prev = parseFloat(best.get(url) ?? "0");
+      best.set(url, `${Math.max(prev, parseFloat(d))}x`);
+    }
   }
-  return [...best].map(([url, n]) => `${url} ${n}${unit}`).join(", ");
+  return [...best].map(([url, d]) => `${url} ${d}`).join(", ");
 }
 
 /**

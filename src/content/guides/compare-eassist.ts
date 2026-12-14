@@ -13,6 +13,7 @@ const page: GuidePage = {
   route: "/compare/eassist-alternative/",
   label: "eAssist alternative",
   kind: "compare",
+  parent: "/compare/",
   draft: true,
   seo: {
     title: "eAssist Alternative: Compare Dental Billing | ConvergeFlow",

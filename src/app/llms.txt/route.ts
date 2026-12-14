@@ -64,7 +64,7 @@ ${specialties}
 ## Pricing
 - Two models: dedicated staffing billed hourly, or a percentage of collections. The model, scope and price are set in a written proposal; no prices are published. See [Pricing models](${SITE_URL}/pricing/).
 
-## What ConvergeFlow does not do
+## What we do not do
 - Provider credentialing or payer enrollment.
 - Payer contract negotiation.
 - Patient collections agency work.

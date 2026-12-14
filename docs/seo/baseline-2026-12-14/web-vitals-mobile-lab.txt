@@ -1,0 +1,15 @@
+https://www.convergeflow.si/                                   FCP 2.1s  LCP 5.6s  CLS 0.193  TBT 6051ms  582 KB
+   shifts: [[10671,0.092,"I,P.s-6kkG_lead,I,NAV.s-6kkG_points,DIV.s-6kkG_actions"],[11936,0.101,"I,P.s-6kkG_lead,I,NAV.s-6kkG_points,DIV.s-6kkG_actions"]]
+   LCP element: P.s-6kkG_lead (text)
+https://www.convergeflow.si/dental-billing-services/           FCP 2.0s  LCP 4.7s  CLS 0.000  TBT 2116ms  559 KB
+   LCP element: P.JPtoNG_lead (text)
+https://www.convergeflow.si/services/eligibility-verification/ FCP 1.6s  LCP 4.9s  CLS 0.000  TBT 3514ms  600 KB
+   LCP element: P.skDBLG_heroLead (text)
+https://www.convergeflow.si/industries/dental/                 FCP 1.6s  LCP 5.3s  CLS 0.000  TBT 3676ms  602 KB
+   LCP element: IMG. https://www.convergeflow.si/assets/photos/v2/w/audience-dental-1080.avif
+   LCP image: requested 368 ms, loaded 1383 ms
+https://www.convergeflow.si/about/                             FCP 1.7s  LCP 5.0s  CLS 0.000  TBT 3529ms  611 KB
+   LCP element: IMG. https://www.convergeflow.si/assets/photos/v2/w/about-hero-1080.avif
+   LCP image: requested 330 ms, loaded 1292 ms
+https://www.convergeflow.si/resources/how-to-choose-rcm-partner/ FCP 1.5s  LCP 3.1s  CLS 0.000  TBT 1687ms  563 KB
+   LCP element: P.JPtoNG_lead (text)

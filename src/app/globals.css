@@ -408,11 +408,6 @@ button {
   }
 }
 
-/* While the loading screen is up, the page underneath does not scroll. */
-html.is-loading {
-  overflow: hidden;
-}
-
 /* ---------- Buttons ---------- */
 
 /*
@@ -611,23 +606,34 @@ html.is-loading {
 }
 
 /* ---------- Motion foundations ----------
-   `.js` is added by an inline script before first paint. Hero intro targets
-   start hidden only when JS is available; a failsafe class reveals them if
-   the animation layer never boots. */
-.js [data-intro] {
-  opacity: 0;
+   `.js` is added by an inline script before first paint. Hero content is never
+   hidden while the page loads: on a full page load the headline and lead paint
+   in the first frame and rise 14px (transform only, so Largest Contentful Paint
+   is not held back; action plan D4a), and each hero's GSAP intro settles at its
+   end state as the page hydrates (playIntro in src/lib/intro.ts). After a
+   client-side navigation, useMotion marks the new hero [data-motion-client]
+   before it paints, and its GSAP intro plays in full instead of this rise. */
+@media (prefers-reduced-motion: no-preference) {
+  .js :is(h1, p)[data-intro] {
+    animation: intro-rise 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+
+  .js p[data-intro] {
+    animation-delay: 0.08s;
+  }
+
+  .js [data-motion-client] [data-intro] {
+    animation: none;
+  }
 }
 
-.js.motion-failsafe [data-intro] {
-  opacity: 1 !important;
-  transform: none !important;
+@keyframes intro-rise {
+  from {
+    transform: translateY(14px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .js [data-intro] {
-    opacity: 1;
-  }
-
   *,
   *::before,
   *::after {
